@@ -13,6 +13,7 @@ import com.sky.exception.ShoppingCartBusinessException;
 import com.sky.mapper.*;
 import com.sky.result.PageResult;
 import com.sky.service.OrderService;
+import com.sky.service.PurchaseHistoryService;
 import com.sky.utils.WeChatPayUtil;
 import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderStatisticsVO;
@@ -54,6 +55,9 @@ public class OrderServiceImpl implements OrderService {
 
     @Autowired
     private UserMapper  userMapper;
+
+    @Autowired
+    private PurchaseHistoryService purchaseHistoryService;
 
     /**
      * 用户下单
@@ -105,6 +109,9 @@ public class OrderServiceImpl implements OrderService {
 
         //清空用户购物车
         shoppingCartMapper.deleteByUserId(userId);
+
+        //生成购买历史记录
+        purchaseHistoryService.createByOrder(orders, orderDetailList);
 
         //封装VO
         OrderSubmitVO orderSubmitVO = OrderSubmitVO.builder()

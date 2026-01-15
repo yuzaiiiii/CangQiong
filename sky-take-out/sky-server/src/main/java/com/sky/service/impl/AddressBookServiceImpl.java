@@ -32,8 +32,13 @@ public class AddressBookServiceImpl implements AddressBookService {
      * @param addressBook
      */
     public void save(AddressBook addressBook) {
-        addressBook.setUserId(BaseContext.getCurrentId());
-        addressBook.setIsDefault(0);
+        // 如果是从管理端调用且指定了userId，则使用指定的userId
+        if (addressBook.getUserId() == null) {
+            addressBook.setUserId(BaseContext.getCurrentId());
+        }
+        if (addressBook.getIsDefault() == null) {
+            addressBook.setIsDefault(0);
+        }
         addressBookMapper.insert(addressBook);
     }
 
@@ -65,12 +70,21 @@ public class AddressBookServiceImpl implements AddressBookService {
     @Transactional
     public void setDefault(AddressBook addressBook) {
         //1、将当前用户的所有地址修改为非默认地址 update address_book set is_default = ? where user_id = ?
-        addressBook.setIsDefault(0);
-        addressBook.setUserId(BaseContext.getCurrentId());
-        addressBookMapper.updateIsDefaultByUserId(addressBook);
+        // 如果是从管理端调用且指定了userId，则使用指定的userId
+        Long userId = addressBook.getUserId();
+        if (userId == null) {
+            userId = BaseContext.getCurrentId();
+        }
+        
+        // 将该用户的所有地址设为非默认
+        AddressBook updateParam = new AddressBook();
+        updateParam.setUserId(userId);
+        updateParam.setIsDefault(0);
+        addressBookMapper.updateIsDefaultByUserId(updateParam);
 
         //2、将当前地址改为默认地址 update address_book set is_default = ? where id = ?
         addressBook.setIsDefault(1);
+        addressBook.setUserId(userId);
         addressBookMapper.update(addressBook);
     }
 

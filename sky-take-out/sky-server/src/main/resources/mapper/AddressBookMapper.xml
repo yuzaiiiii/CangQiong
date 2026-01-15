@@ -42,4 +42,20 @@
         where id = #{id}
     </update>
 
+    <select id="pageQuery" resultType="AddressBook">
+        select * from address_book
+        <where>
+            <if test="userId != null">
+                and user_id = #{userId}
+            </if>
+            <if test="consignee != null and consignee != ''">
+                and consignee like concat('%', #{consignee}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                and phone like concat('%', #{phone}, '%')
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+
 </mapper>

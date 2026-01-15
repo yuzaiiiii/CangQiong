@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.PurchaseHistoryMapper">
+
+    <resultMap id="BaseResultMap" type="com.sky.entity.PurchaseHistory">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="dish_id" property="dishId"/>
+        <result column="dish_name" property="dishName"/>
+        <result column="dish_flavor" property="dishFlavor"/>
+        <result column="dish_image" property="dishImage"/>
+        <result column="number" property="number"/>
+        <result column="amount" property="amount"/>
+        <result column="order_id" property="orderId"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into purchase_history (user_id, dish_id, dish_name, dish_flavor, dish_image, number, amount, order_id, create_time)
+        values (#{userId}, #{dishId}, #{dishName}, #{dishFlavor}, #{dishImage}, #{number}, #{amount}, #{orderId}, #{createTime})
+    </insert>
+
+    <select id="pageQueryByUserId" resultMap="BaseResultMap">
+        select * from purchase_history
+        where user_id = #{userId}
+        order by create_time desc
+    </select>
+
+    <select id="listByUserId" resultMap="BaseResultMap">
+        select * from purchase_history
+        where user_id = #{userId}
+        order by create_time desc
+    </select>
+
+    <select id="getDishPurchaseRanking" resultType="map">
+        select
+            d.id as dish_id,
+            d.name as dish_name,
+            d.image as dish_image,
+            d.price as price,
+            dps.total_purchases,
+            dps.total_sales
+        from dish_purchase_statistics dps
+        left join dish d on dps.dish_id = d.id
+        order by dps.total_purchases desc
+    </select>
+
+    <update id="updateStatistics">
+        update dish_purchase_statistics
+        set total_purchases = total_purchases + #{number},
+            total_sales = total_sales + #{amount},
+            update_time = now()
+        where dish_id = #{dishId}
+    </update>
+
+    <insert id="insertStatistics" useGeneratedKeys="true" keyProperty="id">
+        insert into dish_purchase_statistics (dish_id, dish_name, total_purchases, total_sales, update_time)
+        values (#{dishId}, #{dishName}, #{number}, #{amount}, now())
+    </insert>
+
+</mapper>

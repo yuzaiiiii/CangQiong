@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sky.mapper.PurchaseHistoryMapper">
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, user_id, dish_id, dish_name, dish_flavor, number, amount, image, order_id, order_number, purchase_time, create_time, update_time
+    </sql>
+
+    <!-- 批量插入 -->
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO purchase_history (user_id, dish_id, dish_name, dish_flavor, number, amount, image, order_id, order_number, purchase_time)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.userId}, #{item.dishId}, #{item.dishName}, #{item.dishFlavor}, #{item.number}, #{item.amount}, #{item.image}, #{item.orderId}, #{item.orderNumber}, #{item.purchaseTime})
+        </foreach>
+    </insert>
+
+    <!-- 统计时间段内各菜品的购买量 -->
+    <select id="statisticsByDish" parameterType="map" resultType="map">
+        SELECT
+            dish_id,
+            dish_name,
+            SUM(number) AS total_count,
+            SUM(amount) AS total_amount
+        FROM purchase_history
+        <where>
+            <if test="beginTime != null">
+                AND purchase_time >= #{beginTime}
+            </if>
+            <if test="endTime != null">
+                AND purchase_time &lt;= #{endTime}
+            </if>
+        </where>
+        GROUP BY dish_id, dish_name
+        ORDER BY total_count DESC
+    </select>
+
+    <!-- 查询热门菜品 -->
+    <select id="getPopularDishes" resultType="map">
+        SELECT
+            dish_id,
+            dish_name,
+            SUM(number) AS total_count,
+            SUM(amount) AS total_amount
+        FROM purchase_history
+        GROUP BY dish_id, dish_name
+        ORDER BY total_count DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

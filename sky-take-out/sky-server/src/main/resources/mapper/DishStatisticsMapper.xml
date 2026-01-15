@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.DishStatisticsMapper">
+
+    <select id="pageQuery" resultType="com.sky.entity.DishStatistics">
+        select * from dish_statistics
+        order by total_sales desc
+    </select>
+
+    <select id="getByDishId" resultType="com.sky.entity.DishStatistics">
+        select * from dish_statistics where dish_id = #{dishId}
+    </select>
+
+    <insert id="insert" parameterType="com.sky.entity.DishStatistics">
+        insert into dish_statistics (dish_id, dish_name, category_id, total_sales, total_amount, order_count, create_time, update_time)
+        values (#{dishId}, #{dishName}, #{categoryId}, #{totalSales}, #{totalAmount}, #{orderCount}, #{createTime}, #{updateTime})
+    </insert>
+
+    <update id="update" parameterType="com.sky.entity.DishStatistics">
+        update dish_statistics
+        <set>
+            <if test="dishName != null">
+                dish_name = #{dishName},
+            </if>
+            <if test="categoryId != null">
+                category_id = #{categoryId},
+            </if>
+            <if test="totalSales != null">
+                total_sales = #{totalSales},
+            </if>
+            <if test="totalAmount != null">
+                total_amount = #{totalAmount},
+            </if>
+            <if test="orderCount != null">
+                order_count = #{orderCount},
+            </if>
+            update_time = #{updateTime}
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="updateStatistics">
+        update dish_statistics
+        set total_sales = total_sales + #{salesCount},
+            total_amount = total_amount + #{amount},
+            order_count = order_count + 1,
+            update_time = now()
+        where dish_id = #{dishId}
+    </update>
+
+</mapper>

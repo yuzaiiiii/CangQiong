@@ -55,6 +55,15 @@ public class OrderServiceImpl implements OrderService {
     @Autowired
     private UserMapper  userMapper;
 
+    @Autowired
+    private com.sky.mapper.PurchaseHistoryMapper purchaseHistoryMapper;
+
+    @Autowired
+    private com.sky.mapper.DishStatisticsMapper dishStatisticsMapper;
+
+    @Autowired
+    private com.sky.mapper.DishMapper dishMapper;
+
     /**
      * 用户下单
      * @param ordersSubmitDTO
@@ -509,5 +518,47 @@ public class OrderServiceImpl implements OrderService {
                 .build();
 
         orderMapper.update(orders);
+
+        // 添加购买历史记录
+        com.sky.entity.PurchaseHistory purchaseHistory = com.sky.entity.PurchaseHistory.builder()
+                .userId(ordersDB.getUserId())
+                .orderId(ordersDB.getId())
+                .orderNumber(ordersDB.getNumber())
+                .orderTime(ordersDB.getOrderTime())
+                .amount(ordersDB.getAmount())
+                .status(Orders.PAID)
+                .createTime(LocalDateTime.now())
+                .build();
+        purchaseHistoryMapper.insert(purchaseHistory);
+
+        // 更新菜品统计
+        List<OrderDetail> orderDetails = orderDetailMapper.getByOrderId(ordersDB.getId());
+        for (OrderDetail orderDetail : orderDetails) {
+            if (orderDetail.getDishId() != null) {
+                com.sky.entity.DishStatistics existingStats = dishStatisticsMapper.getByDishId(orderDetail.getDishId());
+                if (existingStats == null) {
+                    // 创建新的统计记录
+                    Dish dish = dishMapper.getById(orderDetail.getDishId());
+                    com.sky.entity.DishStatistics dishStatistics = com.sky.entity.DishStatistics.builder()
+                            .dishId(orderDetail.getDishId())
+                            .dishName(orderDetail.getName())
+                            .categoryId(dish != null ? dish.getCategoryId() : null)
+                            .totalSales(orderDetail.getNumber())
+                            .totalAmount(orderDetail.getAmount().multiply(new java.math.BigDecimal(orderDetail.getNumber())))
+                            .orderCount(1)
+                            .createTime(LocalDateTime.now())
+                            .updateTime(LocalDateTime.now())
+                            .build();
+                    dishStatisticsMapper.insert(dishStatistics);
+                } else {
+                    // 更新现有统计记录
+                    dishStatisticsMapper.updateStatistics(
+                            orderDetail.getDishId(),
+                            orderDetail.getNumber(),
+                            orderDetail.getAmount().multiply(new java.math.BigDecimal(orderDetail.getNumber()))
+                    );
+                }
+            }
+        }
     }
 }

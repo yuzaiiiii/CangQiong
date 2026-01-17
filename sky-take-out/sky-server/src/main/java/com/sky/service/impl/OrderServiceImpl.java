@@ -88,7 +88,22 @@ public class OrderServiceImpl implements OrderService {
         orders.setPhone(addressBook.getPhone());
         orders.setConsignee(addressBook.getConsignee());
         orders.setUserId(userId);
-        orders.setAddress(addressBook.getDetail());
+        
+        //构建完整地址信息
+        String fullAddress = "";
+        if (addressBook.getProvinceName() != null) {
+            fullAddress += addressBook.getProvinceName();
+        }
+        if (addressBook.getCityName() != null) {
+            fullAddress += addressBook.getCityName();
+        }
+        if (addressBook.getDistrictName() != null) {
+            fullAddress += addressBook.getDistrictName();
+        }
+        if (addressBook.getDetail() != null) {
+            fullAddress += addressBook.getDetail();
+        }
+        orders.setAddress(fullAddress);
 
         orderMapper.insert(orders);
 
@@ -169,10 +184,17 @@ public class OrderServiceImpl implements OrderService {
         // 查询该订单对应的菜品/套餐明细
         List<OrderDetail> orderDetailList = orderDetailMapper.getByOrderId(orders.getId());
 
+        // 查询完整地址信息
+        AddressBook addressBook = null;
+        if (orders.getAddressBookId() != null) {
+            addressBook = addressBookMapper.getById(orders.getAddressBookId());
+        }
+
         // 将该订单及其详情封装到OrderVO并返回
         OrderVO orderVO = new OrderVO();
         BeanUtils.copyProperties(orders, orderVO);
         orderVO.setOrderDetailList(orderDetailList);
+        orderVO.setAddressBook(addressBook);
 
         return orderVO;
     }
@@ -278,6 +300,14 @@ public class OrderServiceImpl implements OrderService {
 
                 // 将订单菜品信息封装到orderVO中，并添加到orderVOList
                 orderVO.setOrderDishes(orderDishes);
+                
+                // 查询完整地址信息
+                AddressBook addressBook = null;
+                if (orders.getAddressBookId() != null) {
+                    addressBook = addressBookMapper.getById(orders.getAddressBookId());
+                }
+                orderVO.setAddressBook(addressBook);
+                
                 orderVOList.add(orderVO);
             }
         }

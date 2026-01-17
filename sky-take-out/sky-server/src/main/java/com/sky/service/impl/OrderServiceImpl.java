@@ -88,6 +88,9 @@ public class OrderServiceImpl implements OrderService {
         orders.setPhone(addressBook.getPhone());
         orders.setConsignee(addressBook.getConsignee());
         orders.setUserId(userId);
+        orders.setProvinceName(addressBook.getProvinceName());
+        orders.setCityName(addressBook.getCityName());
+        orders.setDistrictName(addressBook.getDistrictName());
         orders.setAddress(addressBook.getDetail());
 
         orderMapper.insert(orders);

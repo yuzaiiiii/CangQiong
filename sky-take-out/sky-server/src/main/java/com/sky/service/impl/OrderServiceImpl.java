@@ -89,6 +89,18 @@ public class OrderServiceImpl implements OrderService {
         orders.setConsignee(addressBook.getConsignee());
         orders.setUserId(userId);
         orders.setAddress(addressBook.getDetail());
+        orders.setProvinceCode(addressBook.getProvinceCode());
+        orders.setProvinceName(addressBook.getProvinceName());
+        orders.setCityCode(addressBook.getCityCode());
+        orders.setCityName(addressBook.getCityName());
+        orders.setDistrictCode(addressBook.getDistrictCode());
+        orders.setDistrictName(addressBook.getDistrictName());
+        //构建完整地址
+        String fullAddress = (addressBook.getProvinceName() != null ? addressBook.getProvinceName() : "")
+                + (addressBook.getCityName() != null ? addressBook.getCityName() : "")
+                + (addressBook.getDistrictName() != null ? addressBook.getDistrictName() : "")
+                + (addressBook.getDetail() != null ? addressBook.getDetail() : "");
+        orders.setFullAddress(fullAddress);
 
         orderMapper.insert(orders);
 

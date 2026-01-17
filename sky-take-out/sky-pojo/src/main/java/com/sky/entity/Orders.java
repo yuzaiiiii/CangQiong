@@ -81,6 +81,27 @@ public class Orders implements Serializable {
     //收货人
     private String consignee;
 
+    //省级区划编号
+    private String provinceCode;
+
+    //省级名称
+    private String provinceName;
+
+    //市级区划编号
+    private String cityCode;
+
+    //市级名称
+    private String cityName;
+
+    //区级区划编号
+    private String districtCode;
+
+    //区级名称
+    private String districtName;
+
+    //完整地址
+    private String fullAddress;
+
     //订单取消原因
     private String cancelReason;
 

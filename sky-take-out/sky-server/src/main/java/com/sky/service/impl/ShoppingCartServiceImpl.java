@@ -9,6 +9,7 @@ import com.sky.mapper.DishMapper;
 import com.sky.mapper.SetmealMapper;
 import com.sky.mapper.ShoppingCartMapper;
 import com.sky.service.ShoppingCartService;
+import com.sky.service.UserNoteHistoryService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +31,9 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
 
     @Autowired
     private SetmealMapper setmealMapper;
+
+    @Autowired
+    private UserNoteHistoryService userNoteHistoryService;
 
     @Override
     public void addShoppingCart(ShoppingCartDTO shoppingCartDTO) {
@@ -62,9 +66,15 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
                 shoppingCart.setImage(setmeal.getImage());
                 shoppingCart.setAmount(setmeal.getPrice());
             }
-            shoppingCart.setNumber(1);
+            shoppingCart.setNumber(shoppingCartDTO.getNumber() != null ? shoppingCartDTO.getNumber() : 1);
+            shoppingCart.setNote(shoppingCartDTO.getNote());
             shoppingCart.setCreateTime(LocalDateTime.now());
             shoppingCartMapper.insert(shoppingCart);
+
+            //保存备注到历史记录
+            if (shoppingCartDTO.getNote() != null && !shoppingCartDTO.getNote().trim().isEmpty()) {
+                userNoteHistoryService.saveNoteToHistory(shoppingCartDTO.getNote());
+            }
         }
 
     }

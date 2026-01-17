@@ -4,9 +4,9 @@
 <mapper namespace="com.sky.mapper.UserMapper">
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO user (openid, name, phone, id_number, avatar, create_time)
+        INSERT INTO user (openid, name, phone, id_number, avatar, longitude, latitude, create_time)
         VALUES
-            (#{openid}, #{name}, #{phone}, #{idNumber}, #{avatar}, #{createTime})
+            (#{openid}, #{name}, #{phone}, #{idNumber}, #{avatar}, #{longitude}, #{latitude}, #{createTime})
     </insert>
 
 </mapper>

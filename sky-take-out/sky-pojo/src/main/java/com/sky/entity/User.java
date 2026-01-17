@@ -39,4 +39,7 @@ public class User implements Serializable {
 
     //注册时间
     private LocalDateTime createTime;
+
+    //最后登录时间
+    private LocalDateTime lastLoginTime;
 }

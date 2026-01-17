@@ -15,6 +15,13 @@ public interface UserMapper {
     @Select("select * from user where openid = #{openid}")
     User getByOpenid(String openid);
 
+    /**
+     * 根据手机号查询用户
+     * @param phone
+     * @return
+     */
+    @Select("select * from user where phone = #{phone}")
+    User getByPhone(String phone);
 
     /**
      * 插入用户数据
@@ -24,4 +31,6 @@ public interface UserMapper {
 
     @Select("select * from user where id = #{id}")
     User getById(Long userId);
+
+    void update(User user);
 }

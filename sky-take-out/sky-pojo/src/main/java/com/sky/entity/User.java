@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -37,6 +38,15 @@ public class User implements Serializable {
     //头像
     private String avatar;
 
+    //经度
+    private BigDecimal longitude;
+
+    //纬度
+    private BigDecimal latitude;
+
     //注册时间
     private LocalDateTime createTime;
+
+    //最后登录时间
+    private LocalDateTime lastLoginTime;
 }

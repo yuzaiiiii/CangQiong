@@ -4,6 +4,8 @@ import com.sky.dto.ShoppingCartDTO;
 import com.sky.entity.ShoppingCart;
 import com.sky.result.Result;
 import com.sky.service.ShoppingCartService;
+import com.sky.service.HistoryRemarkService;
+import com.sky.context.BaseContext;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -20,6 +22,10 @@ public class ShoppingCartController {
 
     @Autowired
     private ShoppingCartService shoppingCartService;
+    
+    @Autowired
+    private HistoryRemarkService historyRemarkService;
+    
     private ShoppingCartDTO shoppingCartDTO;
 
     @PostMapping("/add")
@@ -51,5 +57,21 @@ public class ShoppingCartController {
         log.info("删除购物车中光电一个商品：{}", shoppingCartDTO);
         shoppingCartService.subShoppingCart(shoppingCartDTO);
         return Result.success();
+    }
+
+    @PutMapping("/remark/{id}")
+    @ApiOperation("更新购物车商品备注")
+    public Result updateRemark(@PathVariable Long id, @RequestBody String remark) {
+        log.info("更新购物车商品备注，商品id：{}，备注：{}", id, remark);
+        shoppingCartService.updateRemark(id, remark);
+        return Result.success();
+    }
+
+    @GetMapping("/history/remarks")
+    @ApiOperation("获取历史备注")
+    public Result<List<String>> getHistoryRemarks() {
+        Long userId = BaseContext.getCurrentId();
+        List<String> remarks = historyRemarkService.getRecentRemarks(userId, 10);
+        return Result.success(remarks);
     }
 }

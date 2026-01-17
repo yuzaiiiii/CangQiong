@@ -25,4 +25,11 @@ public interface ShoppingCartService {
      * @param shoppingCartDTO
      */
     void subShoppingCart(ShoppingCartDTO shoppingCartDTO);
+
+    /**
+     * 更新购物车商品的备注
+     * @param id
+     * @param remark
+     */
+    void updateRemark(Long id, String remark);
 }

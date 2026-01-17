@@ -31,6 +31,9 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
     @Autowired
     private SetmealMapper setmealMapper;
 
+    @Autowired
+    private HistoryRemarkService historyRemarkService;
+
     @Override
     public void addShoppingCart(ShoppingCartDTO shoppingCartDTO) {
         //判断当前加入购物车中的商品是否已经存在
@@ -62,9 +65,19 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
                 shoppingCart.setImage(setmeal.getImage());
                 shoppingCart.setAmount(setmeal.getPrice());
             }
-            shoppingCart.setNumber(1);
+            if (shoppingCartDTO.getNumber() != null && shoppingCartDTO.getNumber() > 0) {
+                shoppingCart.setNumber(shoppingCartDTO.getNumber());
+            } else {
+                shoppingCart.setNumber(1);
+            }
+            shoppingCart.setRemark(shoppingCartDTO.getRemark());
             shoppingCart.setCreateTime(LocalDateTime.now());
             shoppingCartMapper.insert(shoppingCart);
+            
+            //保存历史备注
+            if (shoppingCartDTO.getRemark() != null && !shoppingCartDTO.getRemark().isEmpty()) {
+                historyRemarkService.save(shoppingCartDTO.getRemark());
+            }
         }
 
     }
@@ -111,6 +124,21 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
                 shoppingCart.setNumber(shoppingCart.getNumber() - 1);
                 shoppingCartMapper.updateNumberById(shoppingCart);
             }
+        }
+    }
+
+    @Override
+    public void updateRemark(Long id, String remark) {
+        ShoppingCart shoppingCart = shoppingCartMapper.getById(id);
+        if (shoppingCart == null) {
+            throw new ShoppingCartBusinessException(MessageConstant.SHOPPING_CART_IS_NULL);
+        }
+        shoppingCart.setRemark(remark);
+        shoppingCartMapper.updateRemarkById(shoppingCart);
+        
+        //保存历史备注
+        if (remark != null && !remark.isEmpty()) {
+            historyRemarkService.save(remark);
         }
     }
 }

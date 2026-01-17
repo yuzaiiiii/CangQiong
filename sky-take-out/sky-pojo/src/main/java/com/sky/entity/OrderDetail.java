@@ -36,6 +36,9 @@ public class OrderDetail implements Serializable {
     //口味
     private String dishFlavor;
 
+    //备注
+    private String remark;
+
     //数量
     private Integer number;
 

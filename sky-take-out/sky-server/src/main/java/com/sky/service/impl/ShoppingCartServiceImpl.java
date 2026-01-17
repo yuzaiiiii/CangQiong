@@ -3,9 +3,11 @@ package com.sky.service.impl;
 import com.sky.context.BaseContext;
 import com.sky.dto.ShoppingCartDTO;
 import com.sky.entity.Dish;
+import com.sky.entity.RemarkHistory;
 import com.sky.entity.Setmeal;
 import com.sky.entity.ShoppingCart;
 import com.sky.mapper.DishMapper;
+import com.sky.mapper.RemarkHistoryMapper;
 import com.sky.mapper.SetmealMapper;
 import com.sky.mapper.ShoppingCartMapper;
 import com.sky.service.ShoppingCartService;
@@ -13,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -30,6 +33,9 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
 
     @Autowired
     private SetmealMapper setmealMapper;
+
+    @Autowired
+    private RemarkHistoryMapper remarkHistoryMapper;
 
     @Override
     public void addShoppingCart(ShoppingCartDTO shoppingCartDTO) {
@@ -65,6 +71,16 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
             shoppingCart.setNumber(1);
             shoppingCart.setCreateTime(LocalDateTime.now());
             shoppingCartMapper.insert(shoppingCart);
+            
+            // 如果有备注，添加到历史记录中
+            if (StringUtils.hasText(shoppingCart.getRemark())) {
+                RemarkHistory remarkHistory = RemarkHistory.builder()
+                        .userId(userId)
+                        .remark(shoppingCart.getRemark())
+                        .createTime(LocalDateTime.now())
+                        .build();
+                remarkHistoryMapper.insert(remarkHistory);
+            }
         }
 
     }

@@ -4,9 +4,24 @@
 <mapper namespace="com.sky.mapper.UserMapper">
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO user (openid, name, phone, id_number, avatar, create_time)
+        INSERT INTO user (openid, name, phone, sex, id_number, avatar, longitude, latitude, create_time, last_login_time)
         VALUES
-            (#{openid}, #{name}, #{phone}, #{idNumber}, #{avatar}, #{createTime})
+            (#{openid}, #{name}, #{phone}, #{sex}, #{idNumber}, #{avatar}, #{longitude}, #{latitude}, #{createTime}, #{lastLoginTime})
     </insert>
+
+    <update id="update">
+        UPDATE user
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="sex != null">sex = #{sex},</if>
+            <if test="idNumber != null">id_number = #{idNumber},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+            <if test="longitude != null">longitude = #{longitude},</if>
+            <if test="latitude != null">latitude = #{latitude},</if>
+            <if test="lastLoginTime != null">last_login_time = #{lastLoginTime},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
 
 </mapper>

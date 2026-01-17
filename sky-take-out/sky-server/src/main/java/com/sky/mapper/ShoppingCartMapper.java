@@ -38,6 +38,12 @@ public interface ShoppingCartMapper {
     @Delete("delete from shopping_cart where id = #{id}")
     void deleteById(Long id);
 
+    @Select("select * from shopping_cart where id = #{id}")
+    ShoppingCart getById(Long id);
+
+    @Update("update shopping_cart set remark = #{remark} where id = #{id}")
+    void updateRemarkById(ShoppingCart shoppingCart);
+
     /**
      * 批量插入购物车数据
      *

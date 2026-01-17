@@ -44,4 +44,7 @@ public class OrderDetail implements Serializable {
 
     //图片
     private String image;
+
+    //备注
+    private String remark;
 }

@@ -18,6 +18,8 @@ import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderStatisticsVO;
 import com.sky.vo.OrderSubmitVO;
 import com.sky.vo.OrderVO;
+import com.sky.vo.OrderWithRiderVO;
+import com.sky.vo.RiderVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,6 +56,12 @@ public class OrderServiceImpl implements OrderService {
 
     @Autowired
     private UserMapper  userMapper;
+
+    @Autowired
+    private RiderMapper riderMapper;
+
+    @Autowired
+    private RiderService riderService;
 
     /**
      * 用户下单
@@ -509,5 +517,108 @@ public class OrderServiceImpl implements OrderService {
                 .build();
 
         orderMapper.update(orders);
+    }
+
+    @Override
+    public void riderAcceptOrder(OrdersRiderDTO ordersRiderDTO) {
+        Orders orders = Orders.builder()
+                .id(ordersRiderDTO.getId())
+                .riderId(ordersRiderDTO.getRiderId())
+                .status(Orders.CONFIRMED)
+                .build();
+        orderMapper.update(orders);
+    }
+
+    @Override
+    public void riderPickupOrder(Long id) {
+        Orders orders = Orders.builder()
+                .id(id)
+                .status(Orders.DELIVERY_IN_PROGRESS)
+                .build();
+        orderMapper.update(orders);
+    }
+
+    @Override
+    public void riderCompleteOrder(Long id) {
+        Orders orders = Orders.builder()
+                .id(id)
+                .status(Orders.COMPLETED)
+                .deliveryTime(LocalDateTime.now())
+                .build();
+        orderMapper.update(orders);
+
+        Orders completedOrder = orderMapper.getById(id);
+        if (completedOrder.getRiderId() != null) {
+            Rider rider = riderMapper.getById(completedOrder.getRiderId());
+            if (rider != null) {
+                rider.setCompletedOrders(rider.getCompletedOrders() + 1);
+                riderService.updateRatingAndOrders(rider.getId(), rider.getRating(), rider.getCompletedOrders());
+            }
+        }
+    }
+
+    @Override
+    public PageResult getPendingOrders(int page, int pageSize) {
+        PageHelper.startPage(page, pageSize);
+        Page<Orders> pageResult = orderMapper.getOrdersByStatus(Orders.CONFIRMED);
+
+        List<OrderVO> list = new ArrayList<>();
+        for (Orders orders : pageResult) {
+            Long orderId = orders.getId();
+            List<OrderDetail> orderDetails = orderDetailMapper.getByOrderId(orderId);
+
+            OrderVO orderVO = new OrderVO();
+            BeanUtils.copyProperties(orders, orderVO);
+            orderVO.setOrderDetailList(orderDetails);
+
+            list.add(orderVO);
+        }
+        return new PageResult(pageResult.getTotal(), list);
+    }
+
+    @Override
+    public PageResult getRiderOrders(int page, int pageSize, Integer status) {
+        PageHelper.startPage(page, pageSize);
+        Long riderId = BaseContext.getCurrentId();
+
+        Page<Orders> pageResult;
+        if (status != null) {
+            List<Orders> ordersList = orderMapper.getByRiderIdAndStatus(riderId, status);
+            pageResult = new Page<>();
+            pageResult.addAll(ordersList);
+            pageResult.setTotal(ordersList.size());
+        } else {
+            pageResult = orderMapper.getByRiderId(riderId);
+        }
+
+        List<OrderVO> list = new ArrayList<>();
+        for (Orders orders : pageResult) {
+            Long orderId = orders.getId();
+            List<OrderDetail> orderDetails = orderDetailMapper.getByOrderId(orderId);
+
+            OrderVO orderVO = new OrderVO();
+            BeanUtils.copyProperties(orders, orderVO);
+            orderVO.setOrderDetailList(orderDetails);
+
+            list.add(orderVO);
+        }
+        return new PageResult(pageResult.getTotal(), list);
+    }
+
+    @Override
+    public OrderWithRiderVO getOrderWithRider(Long id) {
+        Orders orders = orderMapper.getById(id);
+        List<OrderDetail> orderDetails = orderDetailMapper.getByOrderId(id);
+
+        OrderWithRiderVO orderWithRiderVO = new OrderWithRiderVO();
+        BeanUtils.copyProperties(orders, orderWithRiderVO);
+        orderWithRiderVO.setOrderDetailList(orderDetails);
+
+        if (orders.getRiderId() != null) {
+            RiderVO riderVO = riderService.getById(orders.getRiderId());
+            orderWithRiderVO.setRider(riderVO);
+        }
+
+        return orderWithRiderVO;
     }
 }

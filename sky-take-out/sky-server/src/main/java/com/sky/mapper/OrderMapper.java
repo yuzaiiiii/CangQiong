@@ -61,4 +61,16 @@ public interface OrderMapper {
     @Update("update orders set status = #{orderStatus},pay_status = #{orderPaidStatus}," +
             "checkout_time = #{checkOutTime} where number = #{orderNumber}")
     void updateStatus(Integer orderStatus, Integer orderPaidStatus, LocalDateTime checkOutTime, String orderNumber);
+
+    @Select("select * from orders where rider_id = #{riderId} and status = #{status}")
+    List<Orders> getByRiderIdAndStatus(Long riderId, Integer status);
+
+    @Select("select * from orders where rider_id = #{riderId}")
+    Page<Orders> getByRiderId(Long riderId);
+
+    @Select("select o.*, r.* from orders o left join rider r on o.rider_id = r.id where o.id = #{id}")
+    Orders getOrderWithRiderById(Long id);
+
+    @Select("select * from orders where status = #{status} order by order_time asc")
+    Page<Orders> getOrdersByStatus(Integer status);
 }

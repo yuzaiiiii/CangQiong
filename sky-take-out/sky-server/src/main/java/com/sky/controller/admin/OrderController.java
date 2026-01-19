@@ -1,17 +1,23 @@
 package com.sky.controller.admin;
 
+import com.sky.dto.AssignOrderDTO;
 import com.sky.dto.OrdersConfirmDTO;
 import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.dto.OrdersRejectionDTO;
+import com.sky.entity.Rider;
 import com.sky.result.PageResult;
 import com.sky.result.Result;
 import com.sky.service.OrderService;
+import com.sky.service.RiderService;
 import com.sky.vo.OrderVO;
+import com.sky.vo.RiderVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * 订单管理
@@ -24,6 +30,9 @@ public class OrderController {
 
     @Autowired
     private OrderService orderService;
+
+    @Autowired
+    private RiderService riderService;
 
     /**
      * 订单搜索
@@ -96,6 +105,30 @@ public class OrderController {
     @ApiOperation("完成订单")
     public Result complete(@PathVariable("id") Long id) {
         orderService.complete(id);
+        return Result.success();
+    }
+
+    /**
+     * 获取可用骑手列表
+     *
+     * @return
+     */
+    @GetMapping("/riders/available")
+    @ApiOperation("获取可用骑手列表")
+    public Result<List<RiderVO>> getAvailableRiders() {
+        List<RiderVO> riderList = riderService.getAvailableRiders();
+        return Result.success(riderList);
+    }
+
+    /**
+     * 派单给骑手
+     *
+     * @return
+     */
+    @PostMapping("/assign")
+    @ApiOperation("派单给骑手")
+    public Result assignOrder(@RequestBody AssignOrderDTO assignOrderDTO) {
+        orderService.assignOrderToRider(assignOrderDTO.getOrderId(), assignOrderDTO.getRiderId());
         return Result.success();
     }
 }

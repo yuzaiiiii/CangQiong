@@ -106,4 +106,31 @@ public interface OrderService {
      */
     void paySuccess(String outTradeNo);
 
+    /**
+     * 骑手接单
+     * @param id
+     */
+    void riderAcceptOrder(Long id);
+
+    /**
+     * 骑手完成订单
+     * @param id
+     */
+    void riderCompleteOrder(Long id);
+
+    /**
+     * 骑手查看订单列表
+     * @param page
+     * @param pageSize
+     * @param status
+     * @return
+     */
+    PageResult pageQuery4Rider(int page, int pageSize, Integer status);
+
+    /**
+     * 商家派单给骑手
+     * @param orderId
+     * @param riderId
+     */
+    void assignOrderToRider(Long orderId, Long riderId);
 }

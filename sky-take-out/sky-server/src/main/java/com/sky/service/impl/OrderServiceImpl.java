@@ -55,6 +55,9 @@ public class OrderServiceImpl implements OrderService {
     @Autowired
     private UserMapper  userMapper;
 
+    @Autowired
+    private RiderMapper riderMapper;
+
     /**
      * 用户下单
      * @param ordersSubmitDTO
@@ -507,6 +510,111 @@ public class OrderServiceImpl implements OrderService {
                 .payStatus(Orders.PAID)
                 .checkoutTime(LocalDateTime.now())
                 .build();
+
+        orderMapper.update(orders);
+    }
+
+    @Override
+    public void riderAcceptOrder(Long id) {
+        Long riderId = BaseContext.getCurrentId();
+        Rider rider = riderMapper.getById(riderId);
+
+        Orders ordersDB = orderMapper.getById(id);
+
+        if (ordersDB == null || !ordersDB.getStatus().equals(Orders.CONFIRMED)) {
+            throw new OrderBusinessException(MessageConstant.ORDER_STATUS_ERROR);
+        }
+
+        if (ordersDB.getRiderId() != null && !ordersDB.getRiderId().equals(riderId)) {
+            throw new OrderBusinessException("该订单已被其他骑手接单");
+        }
+
+        Orders orders = new Orders();
+        orders.setId(ordersDB.getId());
+        orders.setStatus(Orders.DELIVERY_IN_PROGRESS);
+        orders.setRiderId(riderId);
+        orders.setRiderName(rider.getName());
+        orders.setRiderPhone(rider.getPhone());
+
+        orderMapper.update(orders);
+
+        rider.setOrderCount(rider.getOrderCount() + 1);
+        riderMapper.update(rider);
+    }
+
+    @Override
+    public void riderCompleteOrder(Long id) {
+        Long riderId = BaseContext.getCurrentId();
+
+        Orders ordersDB = orderMapper.getById(id);
+
+        if (ordersDB == null || !ordersDB.getStatus().equals(Orders.DELIVERY_IN_PROGRESS)) {
+            throw new OrderBusinessException(MessageConstant.ORDER_STATUS_ERROR);
+        }
+
+        if (!ordersDB.getRiderId().equals(riderId)) {
+            throw new OrderBusinessException("该订单不是您配送的订单");
+        }
+
+        Orders orders = new Orders();
+        orders.setId(ordersDB.getId());
+        orders.setStatus(Orders.COMPLETED);
+        orders.setDeliveryTime(LocalDateTime.now());
+
+        orderMapper.update(orders);
+
+        Rider rider = riderMapper.getById(riderId);
+        rider.setCompletedOrders(rider.getCompletedOrders() + 1);
+        riderMapper.update(rider);
+    }
+
+    @Override
+    public PageResult pageQuery4Rider(int page, int pageSize, Integer status) {
+        PageHelper.startPage(page, pageSize);
+
+        OrdersPageQueryDTO ordersPageQueryDTO = new OrdersPageQueryDTO();
+        ordersPageQueryDTO.setRiderId(BaseContext.getCurrentId());
+        ordersPageQueryDTO.setStatus(status);
+
+        Page<Orders> pageResult = orderMapper.pageQuery(ordersPageQueryDTO);
+
+        List<OrderVO> list = new ArrayList();
+
+        if (pageResult != null && pageResult.getTotal() > 0) {
+            for (Orders orders : pageResult) {
+                Long orderId = orders.getId();
+
+                List<OrderDetail> orderDetails = orderDetailMapper.getByOrderId(orderId);
+
+                OrderVO orderVO = new OrderVO();
+                BeanUtils.copyProperties(orders, orderVO);
+                orderVO.setOrderDetailList(orderDetails);
+
+                list.add(orderVO);
+            }
+        }
+        return new PageResult(pageResult.getTotal(), list);
+    }
+
+    @Override
+    public void assignOrderToRider(Long orderId, Long riderId) {
+        Orders ordersDB = orderMapper.getById(orderId);
+
+        if (ordersDB == null || !ordersDB.getStatus().equals(Orders.CONFIRMED)) {
+            throw new OrderBusinessException(MessageConstant.ORDER_STATUS_ERROR);
+        }
+
+        Rider rider = riderMapper.getById(riderId);
+
+        if (rider == null || rider.getStatus() != StatusConstant.ENABLE) {
+            throw new OrderBusinessException("骑手不存在或已被禁用");
+        }
+
+        Orders orders = new Orders();
+        orders.setId(orderId);
+        orders.setRiderId(riderId);
+        orders.setRiderName(rider.getName());
+        orders.setRiderPhone(rider.getPhone());
 
         orderMapper.update(orders);
     }

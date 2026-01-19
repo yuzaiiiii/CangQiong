@@ -107,4 +107,28 @@ public class Orders implements Serializable {
 
     //餐具数量状态  1按餐量提供  0选择具体数量
     private Integer tablewareStatus;
+
+    //骑手ID
+    private Long riderId;
+
+    //骑手姓名
+    private String riderName;
+
+    //骑手电话
+    private String riderPhone;
+
+    //骑手车牌号
+    private String riderLicensePlate;
+
+    //预计配送时间
+    private LocalDateTime estimatedDeliveryTime;
+
+    //实际配送时间
+    private LocalDateTime actualDeliveryTime;
+
+    //配送距离（公里）
+    private Double deliveryDistance;
+
+    //配送费用
+    private BigDecimal deliveryFee;
 }

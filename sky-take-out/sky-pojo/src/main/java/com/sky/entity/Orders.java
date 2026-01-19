@@ -107,4 +107,13 @@ public class Orders implements Serializable {
 
     //餐具数量状态  1按餐量提供  0选择具体数量
     private Integer tablewareStatus;
+
+    //骑手id
+    private Long riderId;
+
+    //骑手姓名
+    private String riderName;
+
+    //骑手电话
+    private String riderPhone;
 }

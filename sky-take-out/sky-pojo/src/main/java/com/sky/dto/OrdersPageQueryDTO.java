@@ -27,4 +27,5 @@ public class OrdersPageQueryDTO implements Serializable {
 
     private Long userId;
 
+    private Long riderId;
 }

@@ -10,6 +10,7 @@ import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderStatisticsVO;
 import com.sky.vo.OrderSubmitVO;
 import com.sky.vo.OrderVO;
+import com.sky.vo.OrderWithRiderVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -63,6 +64,19 @@ public class OrderController {
     public Result<OrderVO> details(@PathVariable("id") Long id) {
         OrderVO orderVO = orderService.details(id);
         return Result.success(orderVO);
+    }
+
+    /**
+     * 查询订单详情（包含骑手信息）
+     *
+     * @param id
+     * @return
+     */
+    @GetMapping("/orderDetail-with-rider/{id}")
+    @ApiOperation("查询订单详情（包含骑手信息）")
+    public Result<OrderWithRiderVO> detailsWithRider(@PathVariable("id") Long id) {
+        OrderWithRiderVO orderWithRiderVO = orderService.getOrderWithRider(id);
+        return Result.success(orderWithRiderVO);
     }
 
     /**

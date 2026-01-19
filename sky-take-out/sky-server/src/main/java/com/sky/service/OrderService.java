@@ -106,4 +106,46 @@ public interface OrderService {
      */
     void paySuccess(String outTradeNo);
 
+    /**
+     * 骑手接单
+     * @param ordersRiderDTO
+     */
+    void riderAcceptOrder(OrdersRiderDTO ordersRiderDTO);
+
+    /**
+     * 骑手取餐
+     * @param id
+     */
+    void riderPickupOrder(Long id);
+
+    /**
+     * 骑手完成订单
+     * @param id
+     */
+    void riderCompleteOrder(Long id);
+
+    /**
+     * 骑手查看待接单订单
+     * @param page
+     * @param pageSize
+     * @return
+     */
+    PageResult getPendingOrders(int page, int pageSize);
+
+    /**
+     * 骑手查看自己的订单
+     * @param page
+     * @param pageSize
+     * @param status
+     * @return
+     */
+    PageResult getRiderOrders(int page, int pageSize, Integer status);
+
+    /**
+     * 查询订单详情（包含骑手信息）
+     * @param id
+     * @return
+     */
+    com.sky.vo.OrderWithRiderVO getOrderWithRider(Long id);
+
 }

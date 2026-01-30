@@ -55,6 +55,9 @@ public class OrderServiceImpl implements OrderService {
     @Autowired
     private UserMapper  userMapper;
 
+    @Autowired
+    private PurchaseHistoryMapper purchaseHistoryMapper;
+
     /**
      * 用户下单
      * @param ordersSubmitDTO
@@ -431,21 +434,39 @@ public class OrderServiceImpl implements OrderService {
      * @param id
      */
     public void complete(Long id) {
-        // 根据id查询订单
         Orders ordersDB = orderMapper.getById(id);
 
-        // 校验订单是否存在，并且状态为4
         if (ordersDB == null || !ordersDB.getStatus().equals(Orders.DELIVERY_IN_PROGRESS)) {
             throw new OrderBusinessException(MessageConstant.ORDER_STATUS_ERROR);
         }
 
         Orders orders = new Orders();
         orders.setId(ordersDB.getId());
-        // 更新订单状态,状态转为完成
         orders.setStatus(Orders.COMPLETED);
         orders.setDeliveryTime(LocalDateTime.now());
 
         orderMapper.update(orders);
+
+        List<OrderDetail> orderDetailList = orderDetailMapper.getByOrderId(id);
+        if (orderDetailList != null && !orderDetailList.isEmpty()) {
+            List<PurchaseHistory> purchaseHistoryList = orderDetailList.stream().map(detail -> {
+                PurchaseHistory purchaseHistory = new PurchaseHistory();
+                purchaseHistory.setUserId(ordersDB.getUserId());
+                purchaseHistory.setOrderId(id);
+                purchaseHistory.setDishId(detail.getDishId());
+                purchaseHistory.setSetmealId(detail.getSetmealId());
+                purchaseHistory.setName(detail.getName());
+                purchaseHistory.setImage(detail.getImage());
+                purchaseHistory.setNumber(detail.getNumber());
+                purchaseHistory.setAmount(detail.getAmount());
+                purchaseHistory.setDishFlavor(detail.getDishFlavor());
+                purchaseHistory.setPurchaseTime(LocalDateTime.now());
+                purchaseHistory.setStatus(Orders.COMPLETED);
+                return purchaseHistory;
+            }).collect(Collectors.toList());
+
+            purchaseHistoryMapper.insertBatch(purchaseHistoryList);
+        }
     }
 
     /**

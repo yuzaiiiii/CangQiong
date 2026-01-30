@@ -31,6 +31,9 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
     @Autowired
     private SetmealMapper setmealMapper;
 
+    @Autowired
+    private UserRemarkService userRemarkService;
+
     @Override
     public void addShoppingCart(ShoppingCartDTO shoppingCartDTO) {
         //判断当前加入购物车中的商品是否已经存在
@@ -43,8 +46,21 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
         //如果已经存在，数量加一
         if(list != null && list.size()>0){
             ShoppingCart cart = list.get(0);
+            // 如果有备注，更新备注
+            if (shoppingCartDTO.getRemark() != null && !shoppingCartDTO.getRemark().isEmpty()) {
+                cart.setRemark(shoppingCartDTO.getRemark());
+            }
             cart.setNumber(cart.getNumber() + 1);
             shoppingCartMapper.updateNumberById(cart);
+            
+            // 如果有备注，添加到历史备注
+            if (shoppingCartDTO.getRemark() != null && !shoppingCartDTO.getRemark().isEmpty()) {
+                UserRemarkDTO userRemarkDTO = new UserRemarkDTO();
+                userRemarkDTO.setDishId(shoppingCartDTO.getDishId());
+                userRemarkDTO.setSetmealId(shoppingCartDTO.getSetmealId());
+                userRemarkDTO.setRemarkContent(shoppingCartDTO.getRemark());
+                userRemarkService.addRemark(userRemarkDTO);
+            }
         }else{
             //不存在，则插入一条购物车数据
             Long dishId = shoppingCartDTO.getDishId();
@@ -65,6 +81,15 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
             shoppingCart.setNumber(1);
             shoppingCart.setCreateTime(LocalDateTime.now());
             shoppingCartMapper.insert(shoppingCart);
+            
+            // 如果有备注，添加到历史备注
+            if (shoppingCartDTO.getRemark() != null && !shoppingCartDTO.getRemark().isEmpty()) {
+                UserRemarkDTO userRemarkDTO = new UserRemarkDTO();
+                userRemarkDTO.setDishId(shoppingCartDTO.getDishId());
+                userRemarkDTO.setSetmealId(shoppingCartDTO.getSetmealId());
+                userRemarkDTO.setRemarkContent(shoppingCartDTO.getRemark());
+                userRemarkService.addRemark(userRemarkDTO);
+            }
         }
 
     }
@@ -111,6 +136,34 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
                 shoppingCart.setNumber(shoppingCart.getNumber() - 1);
                 shoppingCartMapper.updateNumberById(shoppingCart);
             }
+        }
+    }
+    
+    @Override
+    public void updateShoppingCart(ShoppingCartDTO shoppingCartDTO) {
+        ShoppingCart shoppingCart = new ShoppingCart();
+        BeanUtils.copyProperties(shoppingCartDTO, shoppingCart);
+        //设置查询条件，查询当前登录用户的购物车数据
+        shoppingCart.setUserId(BaseContext.getCurrentId());
+        List<ShoppingCart> list = shoppingCartMapper.list(shoppingCart);
+
+        if(list != null && list.size()>0){
+            ShoppingCart cart = list.get(0);
+            // 更新数量和备注
+            if (shoppingCartDTO.getNumber() != null) {
+                cart.setNumber(shoppingCartDTO.getNumber());
+            }
+            if (shoppingCartDTO.getRemark() != null) {
+                cart.setRemark(shoppingCartDTO.getRemark());
+                
+                // 添加到历史备注
+                UserRemarkDTO userRemarkDTO = new UserRemarkDTO();
+                userRemarkDTO.setDishId(shoppingCartDTO.getDishId());
+                userRemarkDTO.setSetmealId(shoppingCartDTO.getSetmealId());
+                userRemarkDTO.setRemarkContent(shoppingCartDTO.getRemark());
+                userRemarkService.addRemark(userRemarkDTO);
+            }
+            shoppingCartMapper.updateNumberById(cart);
         }
     }
 }

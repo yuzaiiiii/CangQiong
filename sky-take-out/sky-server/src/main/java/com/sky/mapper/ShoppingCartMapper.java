@@ -14,18 +14,18 @@ public interface ShoppingCartMapper {
     List<ShoppingCart> list(ShoppingCart shoppingCart);
 
     /**
-     * 根据id修改商品数量
+     * 根据id修改商品数量和备注
      * @param shoppingCart
      */
-    @Update("update shopping_cart set number = #{number} where id = #{id}")
+    @Update("update shopping_cart set number = #{number}, remark = #{remark} where id = #{id}")
     void updateNumberById(ShoppingCart shoppingCart);
 
     /**
      * 插入购物车数据
      * @param shoppingCart
      */
-    @Insert("insert into shopping_cart (name, image, user_id, dish_id, setmeal_id, dish_flavor, number, amount, create_time) " +
-            "values (#{name}, #{image}, #{userId}, #{dishId}, #{setmealId}, #{dishFlavor}, #{number}, #{amount}, #{createTime})")
+    @Insert("insert into shopping_cart (name, image, user_id, dish_id, setmeal_id, dish_flavor, number, amount, create_time, remark) " +
+            "values (#{name}, #{image}, #{userId}, #{dishId}, #{setmealId}, #{dishFlavor}, #{number}, #{amount}, #{createTime}, #{remark})")
     void insert(ShoppingCart shoppingCart);
 
     /**

@@ -33,36 +33,37 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
 
     @Override
     public void addShoppingCart(ShoppingCartDTO shoppingCartDTO) {
-        //判断当前加入购物车中的商品是否已经存在
         ShoppingCart shoppingCart = new ShoppingCart();
         BeanUtils.copyProperties(shoppingCartDTO,shoppingCart);
         Long userId = BaseContext.getCurrentId();
         shoppingCart.setUserId(userId);
 
         List<ShoppingCart> list = shoppingCartMapper.list(shoppingCart);
-        //如果已经存在，数量加一
+        Integer number = shoppingCartDTO.getNumber() != null ? shoppingCartDTO.getNumber() : 1;
+        
         if(list != null && list.size()>0){
             ShoppingCart cart = list.get(0);
-            cart.setNumber(cart.getNumber() + 1);
+            cart.setNumber(cart.getNumber() + number);
+            if (shoppingCartDTO.getRemark() != null) {
+                cart.setRemark(shoppingCartDTO.getRemark());
+            }
             shoppingCartMapper.updateNumberById(cart);
         }else{
-            //不存在，则插入一条购物车数据
             Long dishId = shoppingCartDTO.getDishId();
             if (dishId != null) {
-                //本次添加到购物车的为菜品
                 Dish dish = dishMapper.getById(dishId);
                 shoppingCart.setName(dish.getName());
                 shoppingCart.setImage(dish.getImage());
                 shoppingCart.setAmount(dish.getPrice());
             }else {
-                //本次添加到购物车的为套餐
                 Long setmealId = shoppingCartDTO.getSetmealId();
                 Setmeal setmeal = setmealMapper.getById(setmealId);
                 shoppingCart.setName(setmeal.getName());
                 shoppingCart.setImage(setmeal.getImage());
                 shoppingCart.setAmount(setmeal.getPrice());
             }
-            shoppingCart.setNumber(1);
+            shoppingCart.setNumber(number);
+            shoppingCart.setRemark(shoppingCartDTO.getRemark());
             shoppingCart.setCreateTime(LocalDateTime.now());
             shoppingCartMapper.insert(shoppingCart);
         }

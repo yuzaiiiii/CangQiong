@@ -13,6 +13,8 @@ import com.sky.exception.ShoppingCartBusinessException;
 import com.sky.mapper.*;
 import com.sky.result.PageResult;
 import com.sky.service.OrderService;
+import com.sky.service.PurchaseHistoryService;
+import com.sky.service.SalesStatisticsService;
 import com.sky.utils.WeChatPayUtil;
 import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderStatisticsVO;
@@ -54,6 +56,12 @@ public class OrderServiceImpl implements OrderService {
 
     @Autowired
     private UserMapper  userMapper;
+
+    @Autowired
+    private PurchaseHistoryService purchaseHistoryService;
+
+    @Autowired
+    private SalesStatisticsService salesStatisticsService;
 
     /**
      * 用户下单
@@ -446,6 +454,17 @@ public class OrderServiceImpl implements OrderService {
         orders.setDeliveryTime(LocalDateTime.now());
 
         orderMapper.update(orders);
+        
+        // 订单完成时，创建购买历史记录
+        try {
+            purchaseHistoryService.createPurchaseHistoryByOrderId(ordersDB.getId());
+            
+            // 更新菜品和套餐销售统计
+            salesStatisticsService.updateDishSalesStatistics(ordersDB.getId());
+            salesStatisticsService.updateSetmealSalesStatistics(ordersDB.getId());
+        } catch (Exception e) {
+            log.error("创建购买历史记录或更新销售统计失败：{}", e.getMessage());
+        }
     }
 
     /**

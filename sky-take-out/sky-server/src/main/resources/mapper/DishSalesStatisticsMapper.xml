@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.DishSalesStatisticsMapper">
+
+    <insert id="insertOrUpdate" parameterType="com.sky.entity.DishSalesStatistics">
+        insert into dish_sales_statistics
+        (dish_id, dish_name, dish_image, total_quantity, total_amount, order_count, last_order_time, create_time, update_time)
+        values
+        (#{dishId}, #{dishName}, #{dishImage}, #{totalQuantity}, #{totalAmount}, #{orderCount}, #{lastOrderTime}, #{createTime}, #{updateTime})
+        on duplicate key update
+        total_quantity = total_quantity + values(total_quantity),
+        total_amount = total_amount + values(total_amount),
+        order_count = order_count + values(order_count),
+        last_order_time = values(last_order_time),
+        update_time = values(update_time)
+    </insert>
+
+    <select id="pageQuery" resultType="com.sky.entity.DishSalesStatistics">
+        select * from dish_sales_statistics
+        <where>
+            <if test="beginTime != null">
+                and last_order_time >= #{beginTime}
+            </if>
+            <if test="endTime != null">
+                and last_order_time &lt;= #{endTime}
+            </if>
+        </where>
+        <choose>
+            <when test="sortBy == 'quantity'">
+                order by total_quantity
+            </when>
+            <when test="sortBy == 'amount'">
+                order by total_amount
+            </when>
+            <when test="sortBy == 'orderCount'">
+                order by order_count
+            </when>
+            <otherwise>
+                order by total_quantity
+            </otherwise>
+        </choose>
+        <if test="sortOrder == 'asc'">
+            asc
+        </if>
+        <if test="sortOrder == 'desc'">
+            desc
+        </if>
+    </select>
+
+    <select id="getTopByQuantity" resultType="com.sky.entity.DishSalesStatistics">
+        select * from dish_sales_statistics
+        order by total_quantity desc
+        limit #{limit}
+    </select>
+
+    <select id="getTopByAmount" resultType="com.sky.entity.DishSalesStatistics">
+        select * from dish_sales_statistics
+        order by total_amount desc
+        limit #{limit}
+    </select>
+
+</mapper>

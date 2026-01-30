@@ -25,4 +25,10 @@ public interface ShoppingCartService {
      * @param shoppingCartDTO
      */
     void subShoppingCart(ShoppingCartDTO shoppingCartDTO);
+    
+    /**
+     * 更新购物车商品数量和备注
+     * @param shoppingCartDTO
+     */
+    void updateShoppingCart(ShoppingCartDTO shoppingCartDTO);
 }

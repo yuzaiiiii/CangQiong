@@ -20,6 +20,13 @@ public class ShoppingCartController {
 
     @Autowired
     private ShoppingCartService shoppingCartService;
+    
+    @Autowired
+    private UserRemarkService userRemarkService;
+    
+    @Autowired
+    private DishFlavorMapper dishFlavorMapper;
+    
     private ShoppingCartDTO shoppingCartDTO;
 
     @PostMapping("/add")
@@ -51,5 +58,30 @@ public class ShoppingCartController {
         log.info("删除购物车中光电一个商品：{}", shoppingCartDTO);
         shoppingCartService.subShoppingCart(shoppingCartDTO);
         return Result.success();
+    }
+    
+    @PostMapping("/update")
+    @ApiOperation("更新购物车商品数量和备注")
+    public Result update(@RequestBody ShoppingCartDTO shoppingCartDTO) {
+        log.info("更新购物车商品数量和备注：{}", shoppingCartDTO);
+        shoppingCartService.updateShoppingCart(shoppingCartDTO);
+        return Result.success();
+    }
+    
+    @GetMapping("/flavors/{dishId}")
+    @ApiOperation("获取菜品口味列表")
+    public Result<List<DishFlavor>> getFlavors(@PathVariable Long dishId) {
+        log.info("获取菜品口味列表，菜品ID：{}", dishId);
+        List<DishFlavor> flavors = dishFlavorMapper.getByDishId(dishId);
+        return Result.success(flavors);
+    }
+    
+    @GetMapping("/remarks")
+    @ApiOperation("获取历史备注列表")
+    public Result<List<UserRemark>> getRemarks(@RequestParam(required = false) Long dishId, 
+                                               @RequestParam(required = false) Long setmealId) {
+        log.info("获取历史备注列表，菜品ID：{}，套餐ID：{}", dishId, setmealId);
+        List<UserRemark> remarks = userRemarkService.list(dishId, setmealId);
+        return Result.success(remarks);
     }
 }

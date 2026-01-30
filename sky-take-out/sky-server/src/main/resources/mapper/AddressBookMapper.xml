@@ -17,6 +17,31 @@
         </where>
     </select>
 
+    <select id="pageQuery" parameterType="com.sky.dto.AddressBookPageQueryDTO" resultType="AddressBook">
+        select * from address_book
+        <where>
+            <if test="userId != null">
+                and user_id = #{userId}
+            </if>
+            <if test="consignee != null and consignee != ''">
+                and consignee like concat('%', #{consignee}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                and phone like concat('%', #{phone}, '%')
+            </if>
+            <if test="provinceName != null and provinceName != ''">
+                and province_name like concat('%', #{provinceName}, '%')
+            </if>
+            <if test="cityName != null and cityName != ''">
+                and city_name like concat('%', #{cityName}, '%')
+            </if>
+            <if test="districtName != null and districtName != ''">
+                and district_name like concat('%', #{districtName}, '%')
+            </if>
+        </where>
+        order by id desc
+    </select>
+
     <update id="update" parameterType="addressBook">
         update address_book
         <set>

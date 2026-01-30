@@ -55,6 +55,9 @@ public class OrderServiceImpl implements OrderService {
     @Autowired
     private UserMapper  userMapper;
 
+    @Autowired
+    private UserRemarkMapper userRemarkMapper;
+
     /**
      * 用户下单
      * @param ordersSubmitDTO
@@ -92,6 +95,17 @@ public class OrderServiceImpl implements OrderService {
 
         orderMapper.insert(orders);
 
+        if (orders.getRemark() != null && !orders.getRemark().isEmpty()) {
+            UserRemark existingRemark = userRemarkMapper.getByUserIdAndRemark(userId, orders.getRemark());
+            if (existingRemark == null) {
+                UserRemark userRemark = UserRemark.builder()
+                        .userId(userId)
+                        .remark(orders.getRemark())
+                        .createTime(LocalDateTime.now())
+                        .build();
+                userRemarkMapper.insert(userRemark);
+            }
+        }
 
         List<OrderDetail> orderDetailList = new ArrayList<>();
         //向订单明细插入n条数据

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.PurchaseHistoryMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into purchase_history (user_id, order_id, dish_id, setmeal_id, name, image, number, amount, dish_flavor, purchase_time, status)
+        values (#{userId}, #{orderId}, #{dishId}, #{setmealId}, #{name}, #{image}, #{number}, #{amount}, #{dishFlavor}, #{purchaseTime}, #{status})
+    </insert>
+
+    <insert id="insertBatch">
+        insert into purchase_history (user_id, order_id, dish_id, setmeal_id, name, image, number, amount, dish_flavor, purchase_time, status)
+        values
+            <foreach collection="purchaseHistoryList" item="ph" separator=",">
+                (#{ph.userId}, #{ph.orderId}, #{ph.dishId}, #{ph.setmealId}, #{ph.name}, #{ph.image}, #{ph.number}, #{ph.amount}, #{ph.dishFlavor}, #{ph.purchaseTime}, #{ph.status})
+            </foreach>
+    </insert>
+
+    <select id="pageQuery" resultType="com.sky.vo.PurchaseHistoryVO">
+        select ph.*, o.number as orderNumber from purchase_history ph left join orders o on ph.order_id = o.id
+        <where>
+            <if test="userId != null">
+                and ph.user_id = #{userId}
+            </if>
+            <if test="name != null and name != ''">
+                and ph.name like concat('%', #{name}, '%')
+            </if>
+        </where>
+        order by ph.purchase_time desc
+    </select>
+
+    <select id="getDishSalesStatistics" resultType="com.sky.vo.DishSalesStatisticsVO">
+        select
+            ph.dish_id as dishId,
+            ph.name as dishName,
+            max(ph.image) as image,
+            sum(ph.number) as totalSales,
+            sum(ph.amount) as totalAmount
+        from purchase_history ph
+        where ph.dish_id is not null and ph.status = 5
+        group by ph.dish_id, ph.name
+        order by totalSales desc
+    </select>
+
+</mapper>

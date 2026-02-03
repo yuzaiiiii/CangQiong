@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.PurchaseHistoryMapper">
+
+    <!-- 批量插入购买历史记录 -->
+    <insert id="insertBatch">
+        insert into purchase_history (user_id, dish_id, setmeal_id, order_id, dish_name, dish_image,
+                                      dish_flavor, quantity, unit_price, total_amount, purchase_time)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.userId}, #{item.dishId}, #{item.setmealId}, #{item.orderId}, #{item.dishName}, #{item.dishImage},
+             #{item.dishFlavor}, #{item.quantity}, #{item.unitPrice}, #{item.totalAmount}, #{item.purchaseTime})
+        </foreach>
+    </insert>
+
+    <!-- 分页查询用户购买历史 -->
+    <select id="pageQuery" resultType="com.sky.vo.PurchaseHistoryVO">
+        select
+            id,
+            order_id,
+            dish_id,
+            setmeal_id,
+            case
+                when dish_id is not null then 1
+                when setmeal_id is not null then 2
+                end as type,
+            dish_name,
+            dish_image,
+            dish_flavor,
+            quantity,
+            unit_price,
+            total_amount,
+            purchase_time
+        from purchase_history
+        <where>
+            <if test="userId != null">
+                and user_id = #{userId}
+            </if>
+            <if test="dishName != null and dishName != ''">
+                and dish_name like concat('%', #{dishName}, '%')
+            </if>
+            <if test="beginDate != null">
+                and date(purchase_time) &gt;= #{beginDate}
+            </if>
+            <if test="endDate != null">
+                and date(purchase_time) &lt;= #{endDate}
+            </if>
+        </where>
+        order by purchase_time desc
+    </select>
+
+    <!-- 查询菜品购买统计 -->
+    <select id="dishStatistics" resultType="com.sky.vo.DishPurchaseStatisticsVO">
+        select
+            dish_id,
+            setmeal_id,
+            case
+                when dish_id is not null then 1
+                when setmeal_id is not null then 2
+                end as type,
+            dish_name as dishName,
+            dish_image as dishImage,
+            count(distinct order_id) as purchaseCount,
+            sum(quantity) as totalQuantity,
+            sum(total_amount) as totalAmount
+        from purchase_history
+        <where>
+            <if test="dishName != null and dishName != ''">
+                and dish_name like concat('%', #{dishName}, '%')
+            </if>
+            <if test="beginDate != null">
+                and date(purchase_time) &gt;= #{beginDate}
+            </if>
+            <if test="endDate != null">
+                and date(purchase_time) &lt;= #{endDate}
+            </if>
+        </where>
+        group by
+            case
+                when dish_id is not null then dish_id
+                when setmeal_id is not null then concat('setmeal_', setmeal_id)
+                end,
+            dish_id, setmeal_id, dish_name, dish_image
+        <choose>
+            <when test="sortType == 1">
+                order by purchaseCount desc
+            </when>
+            <when test="sortType == 2">
+                order by totalQuantity desc
+            </when>
+            <when test="sortType == 3">
+                order by totalAmount desc
+            </when>
+            <otherwise>
+                order by totalQuantity desc
+            </otherwise>
+        </choose>
+    </select>
+
+</mapper>

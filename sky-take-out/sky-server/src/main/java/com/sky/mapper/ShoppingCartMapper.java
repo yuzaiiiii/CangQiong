@@ -4,6 +4,7 @@ import com.sky.entity.ShoppingCart;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
@@ -24,8 +25,8 @@ public interface ShoppingCartMapper {
      * 插入购物车数据
      * @param shoppingCart
      */
-    @Insert("insert into shopping_cart (name, image, user_id, dish_id, setmeal_id, dish_flavor, number, amount, create_time) " +
-            "values (#{name}, #{image}, #{userId}, #{dishId}, #{setmealId}, #{dishFlavor}, #{number}, #{amount}, #{createTime})")
+    @Insert("insert into shopping_cart (name, image, user_id, dish_id, setmeal_id, dish_flavor, flavor_details, number, amount, remark, create_time) " +
+            "values (#{name}, #{image}, #{userId}, #{dishId}, #{setmealId}, #{dishFlavor}, #{flavorDetails}, #{number}, #{amount}, #{remark}, #{createTime})")
     void insert(ShoppingCart shoppingCart);
 
     /**
@@ -44,4 +45,19 @@ public interface ShoppingCartMapper {
      * @param shoppingCartList
      */
     void insertBatch(List<ShoppingCart> shoppingCartList);
+
+    /**
+     * 根据id查询购物车
+     * @param id
+     * @return
+     */
+    @Select("select * from shopping_cart where id = #{id}")
+    ShoppingCart getById(Long id);
+
+    /**
+     * 修改购物车备注
+     * @param shoppingCart
+     */
+    @Update("update shopping_cart set remark = #{remark} where id = #{id}")
+    void updateRemarkById(ShoppingCart shoppingCart);
 }

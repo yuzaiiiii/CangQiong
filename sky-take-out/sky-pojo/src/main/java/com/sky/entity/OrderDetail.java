@@ -36,8 +36,14 @@ public class OrderDetail implements Serializable {
     //口味
     private String dishFlavor;
 
+    //口味详情（JSON格式）
+    private String flavorDetails;
+
     //数量
     private Integer number;
+
+    //备注
+    private String remark;
 
     //金额
     private BigDecimal amount;

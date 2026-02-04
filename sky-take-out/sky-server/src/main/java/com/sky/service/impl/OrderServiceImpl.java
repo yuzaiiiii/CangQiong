@@ -294,10 +294,23 @@ public class OrderServiceImpl implements OrderService {
         // 查询订单菜品详情信息（订单中的菜品和数量）
         List<OrderDetail> orderDetailList = orderDetailMapper.getByOrderId(orders.getId());
 
-        // 将每一条订单菜品信息拼接为字符串（格式：宫保鸡丁*3；）
+        // 将每一条订单菜品信息拼接为字符串（格式：宫保鸡丁*3（微辣,少糖）[不要葱]；）
         List<String> orderDishList = orderDetailList.stream().map(x -> {
-            String orderDish = x.getName() + "*" + x.getNumber() + ";";
-            return orderDish;
+            StringBuilder orderDish = new StringBuilder();
+            orderDish.append(x.getName()).append("*").append(x.getNumber());
+
+            // 添加口味信息
+            if (x.getDishFlavor() != null && !x.getDishFlavor().isEmpty()) {
+                orderDish.append("(").append(x.getDishFlavor()).append(")");
+            }
+
+            // 添加备注信息
+            if (x.getRemark() != null && !x.getRemark().isEmpty()) {
+                orderDish.append("[").append(x.getRemark()).append("]");
+            }
+
+            orderDish.append(";");
+            return orderDish.toString();
         }).collect(Collectors.toList());
 
         // 将该订单对应的所有菜品信息拼接在一起

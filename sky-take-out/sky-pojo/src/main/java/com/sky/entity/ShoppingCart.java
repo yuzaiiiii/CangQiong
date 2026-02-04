@@ -34,11 +34,17 @@ public class ShoppingCart implements Serializable {
     //套餐id
     private Long setmealId;
 
-    //口味
+    //口味（字符串形式，如：微辣,少糖）
     private String dishFlavor;
+
+    //口味详情（JSON格式，如：{"辣度":"微辣","甜度":"少糖"}）
+    private String flavorDetails;
 
     //数量
     private Integer number;
+
+    //备注
+    private String remark;
 
     //金额
     private BigDecimal amount;

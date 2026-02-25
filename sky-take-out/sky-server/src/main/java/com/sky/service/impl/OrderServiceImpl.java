@@ -55,6 +55,9 @@ public class OrderServiceImpl implements OrderService {
     @Autowired
     private UserMapper  userMapper;
 
+    @Autowired
+    private PurchaseHistoryService purchaseHistoryService;
+
     /**
      * 用户下单
      * @param ordersSubmitDTO
@@ -487,6 +490,10 @@ public class OrderServiceImpl implements OrderService {
         log.info("调用updateStatus,用于替代微信支付更新数据库状态的问题");
         orderMapper.updateStatus(OrderStatus,OrderPaidStatus,check_out_time,orderNumber);
 
+        Orders orders = orderMapper.getByNumber(orderNumber);
+        List<OrderDetail> orderDetails = orderDetailMapper.getByOrderId(orders.getId());
+        purchaseHistoryService.addPurchaseHistory(orders, orderDetails);
+
         return vo;
     }
 
@@ -509,5 +516,8 @@ public class OrderServiceImpl implements OrderService {
                 .build();
 
         orderMapper.update(orders);
+
+        List<OrderDetail> orderDetails = orderDetailMapper.getByOrderId(ordersDB.getId());
+        purchaseHistoryService.addPurchaseHistory(ordersDB, orderDetails);
     }
 }

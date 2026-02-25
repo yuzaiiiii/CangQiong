@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.DishSalesMapper">
+
+    <select id="getSalesStatistics" resultType="com.sky.vo.DishSalesVO">
+        select ds.*, d.image as dishImage
+        from dish_sales ds
+        left join dish d on ds.dish_id = d.id
+        order by ds.total_sales desc
+    </select>
+
+    <select id="getByDishId" resultType="com.sky.entity.DishSales">
+        select * from dish_sales where dish_id = #{dishId}
+    </select>
+
+    <update id="update">
+        update dish_sales
+        set total_sales = #{totalSales},
+            total_amount = #{totalAmount},
+            update_time = #{updateTime}
+        where id = #{id}
+    </update>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into dish_sales (dish_id, dish_name, total_sales, total_amount, update_time)
+        values (#{dishId}, #{dishName}, #{totalSales}, #{totalAmount}, #{updateTime})
+    </insert>
+
+    <select id="getTopSales" resultType="com.sky.vo.DishSalesVO">
+        select ds.*, d.image as dishImage
+        from dish_sales ds
+        left join dish d on ds.dish_id = d.id
+        order by ds.total_sales desc
+        limit #{top}
+    </select>
+
+</mapper>

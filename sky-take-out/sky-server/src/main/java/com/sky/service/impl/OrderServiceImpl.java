@@ -12,7 +12,9 @@ import com.sky.exception.OrderBusinessException;
 import com.sky.exception.ShoppingCartBusinessException;
 import com.sky.mapper.*;
 import com.sky.result.PageResult;
+import com.sky.service.DishSalesStatisticsService;
 import com.sky.service.OrderService;
+import com.sky.service.PurchaseHistoryService;
 import com.sky.utils.WeChatPayUtil;
 import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderStatisticsVO;
@@ -54,6 +56,12 @@ public class OrderServiceImpl implements OrderService {
 
     @Autowired
     private UserMapper  userMapper;
+
+    @Autowired
+    private PurchaseHistoryService purchaseHistoryService;
+
+    @Autowired
+    private DishSalesStatisticsService dishSalesStatisticsService;
 
     /**
      * 用户下单
@@ -102,6 +110,33 @@ public class OrderServiceImpl implements OrderService {
             orderDetailList.add(orderDetail);
         }
         orderDetailMapper.insertBatch(orderDetailList);
+
+        List<PurchaseHistory> purchaseHistoryList = new ArrayList<>();
+        for (OrderDetail orderDetail : orderDetailList) {
+            PurchaseHistory purchaseHistory = PurchaseHistory.builder()
+                    .userId(userId)
+                    .orderId(orders.getId())
+                    .dishId(orderDetail.getDishId())
+                    .setmealId(orderDetail.getSetmealId())
+                    .dishName(orderDetail.getName())
+                    .dishImage(orderDetail.getImage())
+                    .quantity(orderDetail.getNumber())
+                    .amount(orderDetail.getAmount())
+                    .purchaseTime(orders.getOrderTime())
+                    .createTime(LocalDateTime.now())
+                    .build();
+            purchaseHistoryList.add(purchaseHistory);
+
+            dishSalesStatisticsService.updateSales(
+                    orderDetail.getDishId(),
+                    orderDetail.getSetmealId(),
+                    orderDetail.getName(),
+                    orderDetail.getImage(),
+                    orderDetail.getNumber(),
+                    orderDetail.getAmount()
+            );
+        }
+        purchaseHistoryService.addPurchaseHistoryBatch(purchaseHistoryList);
 
         //清空用户购物车
         shoppingCartMapper.deleteByUserId(userId);

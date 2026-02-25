@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.DishSalesStatisticsMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into dish_sales_statistics (dish_id, setmeal_id, name, image, total_sales, total_amount, create_time, update_time)
+        values (#{dishId}, #{setmealId}, #{name}, #{image}, #{totalSales}, #{totalAmount}, #{createTime}, #{updateTime})
+    </insert>
+
+    <update id="update" parameterType="DishSalesStatistics">
+        update dish_sales_statistics
+        <set>
+            <if test="name != null and name != ''">
+                name = #{name},
+            </if>
+            <if test="image != null and image != ''">
+                image = #{image},
+            </if>
+            <if test="totalSales != null">
+                total_sales = #{totalSales},
+            </if>
+            <if test="totalAmount != null">
+                total_amount = #{totalAmount},
+            </if>
+            update_time = now()
+        </set>
+        where id = #{id}
+    </update>
+
+    <select id="pageQuery" resultType="DishSalesStatistics">
+        select * from dish_sales_statistics
+        <where>
+            <if test="name != null and name != ''">
+                and name like concat('%', #{name}, '%')
+            </if>
+        </where>
+        order by total_sales desc
+    </select>
+
+    <select id="getTopSales" resultType="DishSalesStatistics">
+        select * from dish_sales_statistics
+        order by total_sales desc
+        limit #{limit}
+    </select>
+
+</mapper>

@@ -1,0 +1,167 @@
+### 用户端接口测试 ###
+
+# 1. 用户新增地址
+POST http://localhost:8080/user/addressBook
+Content-Type: application/json
+token: {{user_token}}
+
+{
+  "consignee": "张三",
+  "phone": "13800138000",
+  "sex": "1",
+  "provinceCode": "110000",
+  "provinceName": "北京市",
+  "cityCode": "110100",
+  "cityName": "北京市",
+  "districtCode": "110101",
+  "districtName": "东城区",
+  "detail": "某某街道某某小区1号楼1单元101室",
+  "label": "家"
+}
+
+###
+
+# 2. 用户查询当前登录用户的所有地址
+GET http://localhost:8080/user/addressBook/list
+token: {{user_token}}
+
+###
+
+# 3. 用户根据ID查询地址
+GET http://localhost:8080/user/addressBook/1
+token: {{user_token}}
+
+###
+
+# 4. 用户修改地址
+PUT http://localhost:8080/user/addressBook
+Content-Type: application/json
+token: {{user_token}}
+
+{
+  "id": 1,
+  "consignee": "李四",
+  "phone": "13800138000",
+  "sex": "1",
+  "provinceCode": "110000",
+  "provinceName": "北京市",
+  "cityCode": "110100",
+  "cityName": "北京市",
+  "districtCode": "110101",
+  "districtName": "东城区",
+  "detail": "某某街道某某小区2号楼2单元202室",
+  "label": "公司"
+}
+
+###
+
+# 5. 用户设置默认地址
+PUT http://localhost:8080/user/addressBook/default
+Content-Type: application/json
+token: {{user_token}}
+
+{
+  "id": 1
+}
+
+###
+
+# 6. 用户查询默认地址
+GET http://localhost:8080/user/addressBook/default
+token: {{user_token}}
+
+###
+
+# 7. 用户删除地址
+DELETE http://localhost:8080/user/addressBook?id=1
+token: {{user_token}}
+
+###
+
+### 管理端接口测试 ###
+
+# 8. 管理端分页查询地址
+GET http://localhost:8080/admin/addressBook/page?page=1&pageSize=10
+token: {{admin_token}}
+
+###
+
+# 9. 管理端按用户ID查询地址
+GET http://localhost:8080/admin/addressBook/page?page=1&pageSize=10&userId=1
+token: {{admin_token}}
+
+###
+
+# 10. 管理端按手机号模糊查询
+GET http://localhost:8080/admin/addressBook/page?page=1&pageSize=10&phone=138
+token: {{admin_token}}
+
+###
+
+# 11. 管理端按收货人模糊查询
+GET http://localhost:8080/admin/addressBook/page?page=1&pageSize=10&consignee=张
+token: {{admin_token}}
+
+###
+
+# 12. 管理端条件查询地址列表
+GET http://localhost:8080/admin/addressBook/list?userId=1
+token: {{admin_token}}
+
+###
+
+# 13. 管理端新增地址
+POST http://localhost:8080/admin/addressBook
+Content-Type: application/json
+token: {{admin_token}}
+
+{
+  "userId": 1,
+  "consignee": "王五",
+  "phone": "13900139000",
+  "sex": "0",
+  "provinceCode": "310000",
+  "provinceName": "上海市",
+  "cityCode": "310100",
+  "cityName": "上海市",
+  "districtCode": "310101",
+  "districtName": "黄浦区",
+  "detail": "某某路某某大厦8楼808室",
+  "label": "公司"
+}
+
+###
+
+# 14. 管理端根据ID查询地址
+GET http://localhost:8080/admin/addressBook/1
+token: {{admin_token}}
+
+###
+
+# 15. 管理端修改地址
+PUT http://localhost:8080/admin/addressBook
+Content-Type: application/json
+token: {{admin_token}}
+
+{
+  "id": 1,
+  "consignee": "赵六",
+  "phone": "13900139000",
+  "sex": "1",
+  "detail": "修改后的详细地址"
+}
+
+###
+
+# 16. 管理端删除地址
+DELETE http://localhost:8080/admin/addressBook?id=1
+token: {{admin_token}}
+
+###
+
+### 数据库测试数据 ###
+# INSERT INTO address_book (user_id, consignee, phone, sex, province_code, province_name, city_code, city_name, district_code, district_name, detail, label, is_default) VALUES
+# (1, '张三', '13800138000', '1', '110000', '北京市', '110100', '北京市', '110101', '东城区', '某某街道某某小区1号楼1单元101室', '家', 1),
+# (1, '李四', '13800138001', '1', '110000', '北京市', '110100', '北京市', '110102', '西城区', '某某路某某大厦5楼', '公司', 0),
+# (2, '王芳', '13900139000', '0', '310000', '上海市', '310100', '上海市', '310101', '黄浦区', '某某花园3栋203室', '家', 1),
+# (2, '王芳', '13900139001', '0', '310000', '上海市', '310100', '上海市', '310104', '徐汇区', '某某科技园A座', '公司', 0);

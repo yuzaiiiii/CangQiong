@@ -1,6 +1,8 @@
 package com.sky.service;
 
+import com.sky.dto.AddressBookPageQueryDTO;
 import com.sky.entity.AddressBook;
+import com.sky.result.PageResult;
 import java.util.List;
 
 public interface AddressBookService {
@@ -9,6 +11,8 @@ public interface AddressBookService {
 
     void save(AddressBook addressBook);
 
+    void saveAdmin(AddressBook addressBook);
+
     AddressBook getById(Long id);
 
     void update(AddressBook addressBook);
@@ -16,5 +20,7 @@ public interface AddressBookService {
     void setDefault(AddressBook addressBook);
 
     void deleteById(Long id);
+
+    PageResult pageQuery(AddressBookPageQueryDTO addressBookPageQueryDTO);
 
 }

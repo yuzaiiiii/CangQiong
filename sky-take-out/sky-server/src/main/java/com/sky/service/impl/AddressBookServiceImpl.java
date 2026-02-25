@@ -1,8 +1,12 @@
 package com.sky.service.impl;
 
+import com.github.pagehelper.Page;
+import com.github.pagehelper.PageHelper;
 import com.sky.context.BaseContext;
+import com.sky.dto.AddressBookPageQueryDTO;
 import com.sky.entity.AddressBook;
 import com.sky.mapper.AddressBookMapper;
+import com.sky.result.PageResult;
 import com.sky.service.AddressBookService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -81,6 +85,18 @@ public class AddressBookServiceImpl implements AddressBookService {
      */
     public void deleteById(Long id) {
         addressBookMapper.deleteById(id);
+    }
+
+    /**
+     * 分页查询地址
+     *
+     * @param addressBookPageQueryDTO
+     * @return
+     */
+    public PageResult pageQuery(AddressBookPageQueryDTO addressBookPageQueryDTO) {
+        PageHelper.startPage(addressBookPageQueryDTO.getPage(), addressBookPageQueryDTO.getPageSize());
+        Page<AddressBook> page = addressBookMapper.pageQuery(addressBookPageQueryDTO);
+        return new PageResult(page.getTotal(), page.getResult());
     }
 
 }

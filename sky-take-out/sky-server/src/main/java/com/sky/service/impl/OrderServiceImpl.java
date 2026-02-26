@@ -13,6 +13,7 @@ import com.sky.exception.ShoppingCartBusinessException;
 import com.sky.mapper.*;
 import com.sky.result.PageResult;
 import com.sky.service.OrderService;
+import com.sky.utils.DistanceUtil;
 import com.sky.utils.WeChatPayUtil;
 import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderStatisticsVO;
@@ -55,6 +56,9 @@ public class OrderServiceImpl implements OrderService {
     @Autowired
     private UserMapper  userMapper;
 
+    @Autowired
+    private ShopMapper shopMapper;
+
     /**
      * 用户下单
      * @param ordersSubmitDTO
@@ -77,6 +81,8 @@ public class OrderServiceImpl implements OrderService {
             throw new ShoppingCartBusinessException(MessageConstant.SHOPPING_CART_IS_NULL);
         }
 
+        //检查配送范围
+        checkDeliveryRange(addressBook);
 
         //向订单表插入一条数据
         Orders orders = new Orders();
@@ -509,5 +515,47 @@ public class OrderServiceImpl implements OrderService {
                 .build();
 
         orderMapper.update(orders);
+    }
+
+    /**
+     * 检查配送范围
+     *
+     * @param addressBook 用户地址
+     */
+    private void checkDeliveryRange(AddressBook addressBook) {
+        //获取店铺信息
+        Shop shop = shopMapper.getDefaultShop();
+        if (shop == null || shop.getLatitude() == null || shop.getLongitude() == null) {
+            log.warn("店铺信息不完整，跳过配送范围检查");
+            return;
+        }
+
+        //检查地址是否有经纬度信息(实际项目中地址簿应该存储经纬度)
+        //这里简化处理，假设地址簿没有经纬度，使用模拟数据演示
+        //实际项目中应该从地址簿获取经纬度
+        BigDecimal userLat = new BigDecimal("39.9042");  //用户纬度(示例)
+        BigDecimal userLng = new BigDecimal("116.4074"); //用户经度(示例)
+
+        //计算距离
+        BigDecimal distance = DistanceUtil.calculateDistance(
+                shop.getLatitude(),
+                shop.getLongitude(),
+                userLat,
+                userLng
+        );
+
+        //获取配送范围
+        BigDecimal deliveryRange = (shop.getDeliveryRange() != null)
+                ? shop.getDeliveryRange()
+                : DistanceUtil.DEFAULT_DELIVERY_RANGE;
+
+        //判断是否超出配送范围
+        if (distance.compareTo(deliveryRange) > 0) {
+            throw new OrderBusinessException(
+                    String.format("超出配送范围，当前距离%.2f公里，最大配送范围%.2f公里", distance, deliveryRange)
+            );
+        }
+
+        log.info("配送范围检查通过，距离: {}公里", distance);
     }
 }

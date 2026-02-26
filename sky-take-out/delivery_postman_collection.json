@@ -1,0 +1,216 @@
+{
+  "info": {
+    "_postman_id": "delivery-api-collection",
+    "name": "苍穹外卖-配送功能API测试",
+    "description": "骑手位置追踪和配送时间计算功能接口测试",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "用户端接口",
+      "item": [
+        {
+          "name": "1. 检查配送范围-在范围内",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userLat\": 39.9142,\n  \"userLng\": 116.4174,\n  \"merchantLat\": 39.9042,\n  \"merchantLng\": 116.4074\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/user/delivery/checkRange",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["user", "delivery", "checkRange"]
+            },
+            "description": "检查用户地址是否在配送范围内(距离约1.4公里)"
+          },
+          "response": []
+        },
+        {
+          "name": "2. 检查配送范围-超出范围",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userLat\": 39.9842,\n  \"userLng\": 116.4874,\n  \"merchantLat\": 39.9042,\n  \"merchantLng\": 116.4074\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/user/delivery/checkRange",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["user", "delivery", "checkRange"]
+            },
+            "description": "检查用户地址是否超出配送范围(距离约11公里，超出5公里限制)"
+          },
+          "response": []
+        },
+        {
+          "name": "3. 获取骑手实时位置",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/user/delivery/riderLocation/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["user", "delivery", "riderLocation", "1"]
+            },
+            "description": "根据订单ID获取骑手当前位置"
+          },
+          "response": []
+        },
+        {
+          "name": "4. 获取订单配送信息",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/user/delivery/info/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["user", "delivery", "info", "1"]
+            },
+            "description": "获取订单配送详情，包括骑手位置、剩余距离、剩余时间等"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "管理端接口",
+      "item": [
+        {
+          "name": "1. 分配骑手",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": 1,\n  \"riderId\": 1,\n  \"merchantLat\": 39.9042,\n  \"merchantLng\": 116.4074,\n  \"userLat\": 39.9142,\n  \"userLng\": 116.4174\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/admin/delivery/assignRider",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["admin", "delivery", "assignRider"]
+            },
+            "description": "为订单分配骑手"
+          },
+          "response": []
+        },
+        {
+          "name": "2. 更新骑手位置",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"riderId\": 1,\n  \"latitude\": 39.9050,\n  \"longitude\": 116.4080\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/admin/delivery/updateRiderLocation",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["admin", "delivery", "updateRiderLocation"]
+            },
+            "description": "更新骑手实时位置(骑手端APP调用)"
+          },
+          "response": []
+        },
+        {
+          "name": "3. 骑手取餐",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/admin/delivery/pickup/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["admin", "delivery", "pickup", "1"]
+            },
+            "description": "骑手确认已取餐"
+          },
+          "response": []
+        },
+        {
+          "name": "4. 完成配送",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/admin/delivery/complete/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["admin", "delivery", "complete", "1"]
+            },
+            "description": "骑手确认订单已送达"
+          },
+          "response": []
+        },
+        {
+          "name": "5. 获取可用骑手列表",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/admin/delivery/availableRiders",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["admin", "delivery", "availableRiders"]
+            },
+            "description": "获取所有可接单的骑手列表"
+          },
+          "response": []
+        },
+        {
+          "name": "6. 获取推荐骑手",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/admin/delivery/recommendedRider/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["admin", "delivery", "recommendedRider", "1"]
+            },
+            "description": "根据订单获取推荐的骑手(当前订单数最少)"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

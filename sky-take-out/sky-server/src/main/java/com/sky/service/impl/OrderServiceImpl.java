@@ -11,6 +11,7 @@ import com.sky.exception.AddressBookBusinessException;
 import com.sky.exception.OrderBusinessException;
 import com.sky.exception.ShoppingCartBusinessException;
 import com.sky.mapper.*;
+import com.sky.utils.DistanceUtil;
 import com.sky.result.PageResult;
 import com.sky.service.OrderService;
 import com.sky.utils.WeChatPayUtil;
@@ -55,6 +56,9 @@ public class OrderServiceImpl implements OrderService {
     @Autowired
     private UserMapper  userMapper;
 
+    @Autowired
+    private ShopMapper shopMapper;
+
     /**
      * 用户下单
      * @param ordersSubmitDTO
@@ -67,6 +71,21 @@ public class OrderServiceImpl implements OrderService {
         if (addressBook == null) {
             //抛出业务异常
             throw new AddressBookBusinessException(MessageConstant.ADDRESS_BOOK_IS_NULL);
+        }
+
+        if (addressBook.getLongitude() == null || addressBook.getLatitude() == null) {
+            throw new AddressBookBusinessException(MessageConstant.ADDRESS_LOCATION_REQUIRED);
+        }
+
+        Shop shop = shopMapper.getDefaultShop();
+        if (shop != null) {
+            BigDecimal distance = DistanceUtil.calculateDistance(
+                addressBook.getLongitude(), addressBook.getLatitude(),
+                shop.getLongitude(), shop.getLatitude()
+            );
+            if (distance.compareTo(new BigDecimal("5")) > 0) {
+                throw new OrderBusinessException(MessageConstant.OUT_OF_DELIVERY_RANGE);
+            }
         }
 
         ShoppingCart shoppingCart = new ShoppingCart();
@@ -89,6 +108,11 @@ public class OrderServiceImpl implements OrderService {
         orders.setConsignee(addressBook.getConsignee());
         orders.setUserId(userId);
         orders.setAddress(addressBook.getDetail());
+
+        if (shop != null) {
+            orders.setShopLongitude(shop.getLongitude());
+            orders.setShopLatitude(shop.getLatitude());
+        }
 
         orderMapper.insert(orders);
 

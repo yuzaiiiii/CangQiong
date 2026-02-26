@@ -1,0 +1,247 @@
+### 苍穹外卖 - 配送功能接口测试文档
+### 基础配置
+@baseUrl = http://localhost:8080
+@userToken = eyJhbGciOiJIUzI1NiJ9.eyJlbXBJZCI6MSwiZXhwIjoxNzY5NDA4NjYzfQ.xxxx
+@adminToken = eyJhbGciOiJIUzI1NiJ9.eyJlbXBJZCI6MSwiZXhwIjoxNzY5NDA4NjYzfQ.xxxx
+
+################################################################################
+#                              用户端接口(User)
+################################################################################
+
+### 1. 检查配送范围
+POST {{baseUrl}}/user/delivery/checkRange
+Content-Type: application/json
+token: {{userToken}}
+
+{
+    "shopLongitude": 116.397228,
+    "shopLatitude": 39.907557,
+    "userLongitude": 116.405285,
+    "userLatitude": 39.904989
+}
+
+### 2. 检查配送范围 - 超出范围测试(距离>5km)
+POST {{baseUrl}}/user/delivery/checkRange
+Content-Type: application/json
+token: {{userToken}}
+
+{
+    "shopLongitude": 116.397228,
+    "shopLatitude": 39.907557,
+    "userLongitude": 116.500000,
+    "userLatitude": 40.000000
+}
+
+### 3. 获取骑手实时位置和剩余配送时间
+GET {{baseUrl}}/user/delivery/rider/location/1
+Content-Type: application/json
+token: {{userToken}}
+
+### 4. 用户下单(带配送范围校验)
+POST {{baseUrl}}/user/order/submit
+Content-Type: application/json
+token: {{userToken}}
+
+{
+    "addressBookId": 1,
+    "payMethod": 1,
+    "remark": "请尽快送达",
+    "amount": 66.00
+}
+
+################################################################################
+#                              管理端接口(Admin)
+################################################################################
+
+### 5. 骑手接单
+POST {{baseUrl}}/admin/rider/accept
+Content-Type: application/json
+token: {{adminToken}}
+
+{
+    "riderId": 1,
+    "orderId": 1
+}
+
+### 6. 骑手更新位置
+PUT {{baseUrl}}/admin/rider/location
+Content-Type: application/json
+token: {{adminToken}}
+
+{
+    "riderId": 1,
+    "orderId": 1,
+    "longitude": 116.402345,
+    "latitude": 39.906789
+}
+
+### 7. 骑手持续更新位置 - 移动中
+PUT {{baseUrl}}/admin/rider/location
+Content-Type: application/json
+token: {{adminToken}}
+
+{
+    "riderId": 1,
+    "orderId": 1,
+    "longitude": 116.403345,
+    "latitude": 39.905789
+}
+
+### 8. 骑手持续更新位置 - 接近用户
+PUT {{baseUrl}}/admin/rider/location
+Content-Type: application/json
+token: {{adminToken}}
+
+{
+    "riderId": 1,
+    "orderId": 1,
+    "longitude": 116.404345,
+    "latitude": 39.905289
+}
+
+### 9. 管理端确认订单(原接口)
+PUT {{baseUrl}}/admin/order/confirm
+Content-Type: application/json
+token: {{adminToken}}
+
+{
+    "id": 1
+}
+
+### 10. 管理端派送订单(原接口)
+PUT {{baseUrl}}/admin/order/delivery/1
+Content-Type: application/json
+token: {{adminToken}}
+
+### 11. 管理端完成订单(原接口)
+PUT {{baseUrl}}/admin/order/complete/1
+Content-Type: application/json
+token: {{adminToken}}
+
+################################################################################
+#                              接口响应示例
+################################################################################
+
+### ==========================================
+### 检查配送范围响应示例 - 正常(within range):
+### ==========================================
+{
+    "code": 1,
+    "msg": null,
+    "data": {
+        "withinRange": true,
+        "distance": 2.5,
+        "maxRange": 5.0,
+        "estimatedTime": 15
+    }
+}
+
+### ==========================================
+### 检查配送范围响应示例 - 超出范围(out of range):
+### ==========================================
+{
+    "code": 0,
+    "msg": "超出配送范围",
+    "data": {
+        "withinRange": false,
+        "distance": 12.5,
+        "maxRange": 5.0,
+        "estimatedTime": 0
+    }
+}
+
+### ==========================================
+### 获取骑手位置响应示例:
+### ==========================================
+{
+    "code": 1,
+    "msg": null,
+    "data": {
+        "riderId": 1,
+        "riderName": "张师傅",
+        "riderPhone": "13800138001",
+        "longitude": 116.402345,
+        "latitude": 39.906789,
+        "orderId": 1,
+        "remainingTime": 10,
+        "distanceToUser": 1.2,
+        "updateTime": "2026-02-26 15:30:45"
+    }
+}
+
+### ==========================================
+### 骑手接单响应示例:
+### ==========================================
+{
+    "code": 1,
+    "msg": null,
+    "data": null
+}
+
+### ==========================================
+### 骑手更新位置响应示例:
+### ==========================================
+{
+    "code": 1,
+    "msg": null,
+    "data": null
+}
+
+################################################################################
+#                              错误响应示例
+################################################################################
+
+### ==========================================
+### 超出配送范围错误:
+### ==========================================
+{
+    "code": 0,
+    "msg": "超出配送范围",
+    "data": null
+}
+
+### ==========================================
+### 地址缺少经纬度错误:
+### ==========================================
+{
+    "code": 0,
+    "msg": "地址缺少经纬度信息",
+    "data": null
+}
+
+### ==========================================
+### 订单不存在错误:
+### ==========================================
+{
+    "code": 0,
+    "msg": "订单不存在",
+    "data": null
+}
+
+### ==========================================
+### 骑手不存在错误:
+### ==========================================
+{
+    "code": 0,
+    "msg": "骑手不存在",
+    "data": null
+}
+
+################################################################################
+#                              测试数据说明
+################################################################################
+
+### 坐标参考点：
+### - 商家位置(苍穹外卖总店): 116.397228, 39.907557 (北京市中心)
+### - 测试用户位置1(距离约0.8km): 116.405285, 39.904989 (王府井附近)
+### - 测试用户位置2(距离约12km，超出范围): 116.500000, 40.000000 (顺义区)
+
+### 配送速度设定: 20km/h
+### - 2.5km → 约15分钟
+### - 5km → 约30分钟
+### - 10km → 超出配送范围
+
+### 订单状态流转:
+### 待付款(1) → 待接单(2) → 已接单(3) → 派送中(4) → 已完成(5)
+###                           ↑
+###                        骑手接单

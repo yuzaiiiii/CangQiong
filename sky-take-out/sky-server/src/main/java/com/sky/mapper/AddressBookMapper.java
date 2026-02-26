@@ -1,5 +1,7 @@
 package com.sky.mapper;
 
+import com.github.pagehelper.Page;
+import com.sky.dto.AddressBookPageQueryDTO;
 import com.sky.entity.AddressBook;
 import org.apache.ibatis.annotations.*;
 import java.util.List;
@@ -52,5 +54,12 @@ public interface AddressBookMapper {
      */
     @Delete("delete from address_book where id = #{id}")
     void deleteById(Long id);
+
+    /**
+     * 分页查询地址（管理端）
+     * @param addressBookPageQueryDTO
+     * @return
+     */
+    Page<AddressBook> pageQuery(AddressBookPageQueryDTO addressBookPageQueryDTO);
 
 }

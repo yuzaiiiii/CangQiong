@@ -107,4 +107,13 @@ public class Orders implements Serializable {
 
     //餐具数量状态  1按餐量提供  0选择具体数量
     private Integer tablewareStatus;
+
+    //骑手id
+    private Long riderId;
+
+    //商家经度
+    private java.math.BigDecimal shopLongitude;
+
+    //商家纬度
+    private java.math.BigDecimal shopLatitude;
 }

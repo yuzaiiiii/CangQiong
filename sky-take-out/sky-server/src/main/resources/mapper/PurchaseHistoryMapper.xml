@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.PurchaseHistoryMapper">
+
+    <!-- 分页查询用户购买历史 -->
+    <select id="pageQuery" resultType="com.sky.entity.Orders">
+        select * from orders
+        <where>
+            user_id = #{userId}
+            <if test="purchaseHistoryDTO.status != null">
+                and status = #{purchaseHistoryDTO.status}
+            </if>
+            <if test="purchaseHistoryDTO.beginTime != null">
+                and order_time &gt;= #{purchaseHistoryDTO.beginTime}
+            </if>
+            <if test="purchaseHistoryDTO.endTime != null">
+                and order_time &lt;= #{purchaseHistoryDTO.endTime}
+            </if>
+        </where>
+        order by order_time desc
+    </select>
+
+    <!-- 分页查询菜品销售统计 -->
+    <select id="pageQueryDishStatistics" resultType="com.sky.vo.DishStatisticsVO">
+        select
+            od.dish_id as dishId,
+            od.name as dishName,
+            od.image as image,
+            c.name as categoryName,
+            sum(od.number) as totalQuantity,
+            sum(od.amount * od.number) as totalAmount,
+            count(distinct od.order_id) as orderCount
+        from order_detail od
+        left join orders o on od.order_id = o.id
+        left join dish d on od.dish_id = d.id
+        left join category c on d.category_id = c.id
+        <where>
+            od.dish_id is not null
+            and o.status = 5
+            <if test="name != null and name != ''">
+                and od.name like concat('%', #{name}, '%')
+            </if>
+            <if test="categoryId != null">
+                and d.category_id = #{categoryId}
+            </if>
+            <if test="beginTime != null">
+                and o.order_time &gt;= #{beginTime}
+            </if>
+            <if test="endTime != null">
+                and o.order_time &lt;= #{endTime}
+            </if>
+        </where>
+        group by od.dish_id, od.name, od.image, c.name
+        order by totalQuantity desc
+    </select>
+
+    <!-- 查询所有菜品销售统计（不分页，用于导出） -->
+    <select id="queryDishStatistics" resultType="com.sky.vo.DishStatisticsVO">
+        select
+            od.dish_id as dishId,
+            od.name as dishName,
+            od.image as image,
+            c.name as categoryName,
+            sum(od.number) as totalQuantity,
+            sum(od.amount * od.number) as totalAmount,
+            count(distinct od.order_id) as orderCount
+        from order_detail od
+        left join orders o on od.order_id = o.id
+        left join dish d on od.dish_id = d.id
+        left join category c on d.category_id = c.id
+        <where>
+            od.dish_id is not null
+            and o.status = 5
+            <if test="name != null and name != ''">
+                and od.name like concat('%', #{name}, '%')
+            </if>
+            <if test="categoryId != null">
+                and d.category_id = #{categoryId}
+            </if>
+            <if test="beginTime != null">
+                and o.order_time &gt;= #{beginTime}
+            </if>
+            <if test="endTime != null">
+                and o.order_time &lt;= #{endTime}
+            </if>
+        </where>
+        group by od.dish_id, od.name, od.image, c.name
+        order by totalQuantity desc
+    </select>
+
+</mapper>

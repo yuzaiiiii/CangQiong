@@ -37,5 +37,8 @@ public class DishVO implements Serializable {
     //菜品关联的口味
     private List<DishFlavor> flavors = new ArrayList<>();
 
+    //是否收藏
+    private Boolean isFavorite;
+
     //private Integer copies;
 }

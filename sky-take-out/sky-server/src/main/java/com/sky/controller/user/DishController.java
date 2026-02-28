@@ -1,9 +1,11 @@
 package com.sky.controller.user;
 
 import com.sky.constant.StatusConstant;
+import com.sky.context.BaseContext;
 import com.sky.entity.Dish;
 import com.sky.result.Result;
 import com.sky.service.DishService;
+import com.sky.service.FavoriteService;
 import com.sky.vo.DishVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -22,6 +24,9 @@ import java.util.List;
 public class DishController {
     @Autowired
     private DishService dishService;
+
+    @Autowired
+    private FavoriteService favoriteService;
 
     @Autowired
     private RedisTemplate  redisTemplate;
@@ -52,6 +57,13 @@ public class DishController {
 
         //如果不存在,查询数据库，将查询到的结果存入redis中
         list = dishService.listWithFlavor(dish);
+
+        //设置收藏状态
+        for (DishVO dishVO : list) {
+            Boolean isFavorite = favoriteService.isFavoriteDish(dishVO.getId());
+            dishVO.setIsFavorite(isFavorite);
+        }
+
         redisTemplate.opsForValue().set(key, list);
 
         return Result.success(list);

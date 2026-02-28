@@ -3,10 +3,13 @@ package com.sky.controller.user;
 import com.sky.constant.StatusConstant;
 import com.sky.entity.Setmeal;
 import com.sky.result.Result;
+import com.sky.service.FavoriteService;
 import com.sky.service.SetmealService;
 import com.sky.vo.DishItemVO;
+import com.sky.vo.SetmealVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,6 +17,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController("userSetmealController")
@@ -23,6 +27,9 @@ public class SetmealController {
     @Autowired
     private SetmealService setmealService;
 
+    @Autowired
+    private FavoriteService favoriteService;
+
     /**
      * 条件查询
      *
@@ -31,14 +38,24 @@ public class SetmealController {
      */
     @GetMapping("/list")
     @ApiOperation("根据分类id查询套餐")
-    @Cacheable(cacheNames = "setmealCache",key = "#categoryId")  //key:setmealCache::categoryId
-    public Result<List<Setmeal>> list(Long categoryId) {
+    public Result<List<SetmealVO>> list(Long categoryId) {
         Setmeal setmeal = new Setmeal();
         setmeal.setCategoryId(categoryId);
         setmeal.setStatus(StatusConstant.ENABLE);
 
         List<Setmeal> list = setmealService.list(setmeal);
-        return Result.success(list);
+
+        //转换为VO并设置收藏状态
+        List<SetmealVO> voList = new ArrayList<>();
+        for (Setmeal s : list) {
+            SetmealVO vo = new SetmealVO();
+            BeanUtils.copyProperties(s, vo);
+            Boolean isFavorite = favoriteService.isFavoriteSetmeal(s.getId());
+            vo.setIsFavorite(isFavorite);
+            voList.add(vo);
+        }
+
+        return Result.success(voList);
     }
 
     /**

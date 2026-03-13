@@ -2,6 +2,8 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
 <mapper namespace="com.sky.mapper.AddressBookMapper">
 
+
+
     <select id="list" parameterType="AddressBook" resultType="AddressBook">
         select * from address_book
         <where>
@@ -15,6 +17,23 @@
                 and is_default = #{isDefault}
             </if>
         </where>
+        order by is_default desc, create_time desc
+    </select>
+
+    <select id="pageQuery" parameterType="AddressBook" resultType="AddressBook">
+        select ab.* from address_book ab
+        <where>
+            <if test="userId != null">
+                and ab.user_id = #{userId}
+            </if>
+            <if test="phone != null">
+                and ab.phone like concat('%', #{phone}, '%')
+            </if>
+            <if test="consignee != null">
+                and ab.consignee like concat('%', #{consignee}, '%')
+            </if>
+        </where>
+        order by ab.create_time desc
     </select>
 
     <update id="update" parameterType="addressBook">
@@ -29,6 +48,24 @@
             <if test="phone != null">
                 phone = #{phone},
             </if>
+            <if test="provinceCode != null">
+                province_code = #{provinceCode},
+            </if>
+            <if test="provinceName != null">
+                province_name = #{provinceName},
+            </if>
+            <if test="cityCode != null">
+                city_code = #{cityCode},
+            </if>
+            <if test="cityName != null">
+                city_name = #{cityName},
+            </if>
+            <if test="districtCode != null">
+                district_code = #{districtCode},
+            </if>
+            <if test="districtName != null">
+                district_name = #{districtName},
+            </if>
             <if test="detail != null">
                 detail = #{detail},
             </if>
@@ -37,6 +74,12 @@
             </if>
             <if test="isDefault != null">
                 is_default = #{isDefault},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime},
+            </if>
+            <if test="updateUser != null">
+                update_user = #{updateUser},
             </if>
         </set>
         where id = #{id}

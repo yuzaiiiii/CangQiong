@@ -1,6 +1,7 @@
 package com.sky.controller.user;
 
 import com.sky.context.BaseContext;
+import com.sky.dto.AddressBookDTO;
 import com.sky.entity.AddressBook;
 import com.sky.result.Result;
 import com.sky.service.AddressBookService;
@@ -26,55 +27,62 @@ public class AddressBookController {
     @GetMapping("/list")
     @ApiOperation("查询当前登录用户的所有地址信息")
     public Result<List<AddressBook>> list() {
-        AddressBook addressBook = new AddressBook();
-        addressBook.setUserId(BaseContext.getCurrentId());
-        List<AddressBook> list = addressBookService.list(addressBook);
-        return Result.success(list);
+        return Result.success(addressBookService.list());
     }
 
     /**
      * 新增地址
      *
-     * @param addressBook
+     * @param addressBookDTO
      * @return
      */
     @PostMapping
     @ApiOperation("新增地址")
-    public Result save(@RequestBody AddressBook addressBook) {
-        addressBookService.save(addressBook);
+    public Result save(@RequestBody AddressBookDTO addressBookDTO) {
+        addressBookService.save(addressBookDTO);
         return Result.success();
     }
 
+    /**
+     * 根据id查询地址
+     *
+     * @param id
+     * @return
+     */
     @GetMapping("/{id}")
     @ApiOperation("根据id查询地址")
     public Result<AddressBook> getById(@PathVariable Long id) {
         AddressBook addressBook = addressBookService.getById(id);
+        // 验证地址是否属于当前用户
+        if (addressBook == null || !addressBook.getUserId().equals(BaseContext.getCurrentId())) {
+            return Result.error("地址不存在");
+        }
         return Result.success(addressBook);
     }
 
     /**
      * 根据id修改地址
      *
-     * @param addressBook
+     * @param addressBookDTO
      * @return
      */
     @PutMapping
     @ApiOperation("根据id修改地址")
-    public Result update(@RequestBody AddressBook addressBook) {
-        addressBookService.update(addressBook);
+    public Result update(@RequestBody AddressBookDTO addressBookDTO) {
+        addressBookService.update(addressBookDTO);
         return Result.success();
     }
 
     /**
      * 设置默认地址
      *
-     * @param addressBook
+     * @param id
      * @return
      */
     @PutMapping("/default")
     @ApiOperation("设置默认地址")
-    public Result setDefault(@RequestBody AddressBook addressBook) {
-        addressBookService.setDefault(addressBook);
+    public Result setDefault(@RequestParam Long id) {
+        addressBookService.setDefault(id);
         return Result.success();
     }
 
@@ -86,7 +94,7 @@ public class AddressBookController {
      */
     @DeleteMapping
     @ApiOperation("根据id删除地址")
-    public Result deleteById(Long id) {
+    public Result deleteById(@RequestParam Long id) {
         addressBookService.deleteById(id);
         return Result.success();
     }
@@ -94,19 +102,13 @@ public class AddressBookController {
     /**
      * 查询默认地址
      */
-    @GetMapping("default")
+    @GetMapping("/default")
     @ApiOperation("查询默认地址")
     public Result<AddressBook> getDefault() {
-        //SQL:select * from address_book where user_id = ? and is_default = 1
-        AddressBook addressBook = new AddressBook();
-        addressBook.setIsDefault(1);
-        addressBook.setUserId(BaseContext.getCurrentId());
-        List<AddressBook> list = addressBookService.list(addressBook);
-
-        if (list != null && list.size() == 1) {
-            return Result.success(list.get(0));
+        AddressBook addressBook = addressBookService.getDefault();
+        if (addressBook != null) {
+            return Result.success(addressBook);
         }
-
         return Result.error("没有查询到默认地址");
     }
 

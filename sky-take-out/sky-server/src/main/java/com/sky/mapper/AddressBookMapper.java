@@ -1,5 +1,7 @@
 package com.sky.mapper;
 
+import com.github.pagehelper.Page;
+import com.sky.dto.AddressBookPageQueryDTO;
 import com.sky.entity.AddressBook;
 import org.apache.ibatis.annotations.*;
 import java.util.List;
@@ -13,6 +15,13 @@ public interface AddressBookMapper {
      * @return
      */
     List<AddressBook> list(AddressBook addressBook);
+
+    /**
+     * 分页查询
+     * @param addressBookPageQueryDTO
+     * @return
+     */
+    Page<AddressBook> pageQuery(AddressBookPageQueryDTO addressBookPageQueryDTO);
 
     /**
      * 新增

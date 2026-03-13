@@ -17,6 +17,22 @@
         </where>
     </select>
 
+    <select id="pageQuery" parameterType="AddressBookPageQueryDTO" resultType="AddressBook">
+        select * from address_book
+        <where>
+            <if test="userId != null">
+                and user_id = #{userId}
+            </if>
+            <if test="consignee != null and consignee != ''">
+                and consignee like concat('%', #{consignee}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                and phone like concat('%', #{phone}, '%')
+            </if>
+        </where>
+        order by is_default desc, id desc
+    </select>
+
     <update id="update" parameterType="addressBook">
         update address_book
         <set>
@@ -28,6 +44,24 @@
             </if>
             <if test="phone != null">
                 phone = #{phone},
+            </if>
+            <if test="provinceCode != null">
+                province_code = #{provinceCode},
+            </if>
+            <if test="provinceName != null">
+                province_name = #{provinceName},
+            </if>
+            <if test="cityCode != null">
+                city_code = #{cityCode},
+            </if>
+            <if test="cityName != null">
+                city_name = #{cityName},
+            </if>
+            <if test="districtCode != null">
+                district_code = #{districtCode},
+            </if>
+            <if test="districtName != null">
+                district_name = #{districtName},
             </if>
             <if test="detail != null">
                 detail = #{detail},

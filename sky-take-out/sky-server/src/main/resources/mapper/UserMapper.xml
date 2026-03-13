@@ -9,4 +9,11 @@
             (#{openid}, #{name}, #{phone}, #{idNumber}, #{avatar}, #{createTime})
     </insert>
 
+    <select id="listByIds" resultType="User">
+        SELECT id, name FROM user WHERE id IN
+        <foreach collection="list" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
 </mapper>

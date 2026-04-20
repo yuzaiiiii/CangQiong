@@ -1,35 +1,39 @@
 package com.sky.service;
 
 import com.sky.dto.FavoriteDTO;
-import com.sky.entity.Favorite;
+import com.sky.vo.FavoriteVO;
 
 import java.util.List;
 
 public interface FavoriteService {
 
-    void addFavorite(FavoriteDTO favoriteDTO);
+    /**
+     * 添加收藏
+     * @param favoriteDTO 收藏数据传输对象，包含菜品id或套餐id
+     */
+    void save(FavoriteDTO favoriteDTO);
 
     /**
-     * 查看收藏列表
-     * @return
+     * 查询当前登录用户的收藏列表
+     * @return 收藏列表VO
      */
-    List<Favorite> showFavorite();
+    List<FavoriteVO> list();
 
     /**
-     * 清空收藏
+     * 取消收藏（根据菜品id或套餐id删除）
+     * @param favoriteDTO 收藏数据传输对象，包含菜品id或套餐id
      */
-    void cleanFavorite();
+    void delete(FavoriteDTO favoriteDTO);
 
     /**
-     * 取消收藏
-     * @param favoriteDTO
+     * 清空当前登录用户的所有收藏
      */
-    void cancelFavorite(FavoriteDTO favoriteDTO);
+    void clean();
 
     /**
      * 检查是否已收藏
-     * @param favoriteDTO
-     * @return
+     * @param favoriteDTO 收藏数据传输对象，包含菜品id或套餐id
+     * @return true-已收藏，false-未收藏
      */
     boolean isFavorite(FavoriteDTO favoriteDTO);
 }
